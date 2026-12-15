@@ -47,7 +47,7 @@ La secuencia SQL Server `dbo.FacturaNumeroSeq` produce números `FAC-000001` y e
 
 ## Docker para el equipo
 
-El archivo único `compose.yaml` define SQL Server 2022 Developer, el puerto local `127.0.0.1:14333` y un volumen nombrado. No publica el servidor a la red. El ejemplo de variables está en `local-config/sqlserver-variables.example`; cada integrante lo copia manualmente al `.env` local y coloca valores propios. `.env` está excluido por `.gitignore` y no se debe compartir.
+El archivo único `compose.yaml` define SQL Server 2022 Developer, el puerto local `127.0.0.1:14333` y un volumen nombrado. No publica el servidor a la red. El bootstrap requiere Bash y Python 3. El ejemplo de variables está en `local-config/sqlserver-variables.example`; cada integrante lo copia manualmente al `.env` local y coloca valores propios. `.env` está excluido por `.gitignore` y no se debe compartir.
 
 El grupo comparte la configuración, el script de bootstrap, las migraciones y los datos ficticios del seed. **No comparte el volumen ni los registros**: cada integrante tiene una base local. El tag `2022-latest` mantiene la familia SQL Server 2022; el equipo debe coordinar cuándo actualizar la imagen.
 

@@ -15,7 +15,7 @@ Los controladores no acceden directamente a `AppDbContext`.
 
 - .NET SDK 10.
 - Docker Engine o Docker Desktop con Docker Compose v2 o posterior.
-- Bash, Git Bash o WSL para ejecutar `scripts/bootstrap-database.sh`.
+- Bash (Linux, Git Bash o WSL) y Python 3 para ejecutar `scripts/bootstrap-database.sh`.
 
 ## Preparar SQL Server local
 

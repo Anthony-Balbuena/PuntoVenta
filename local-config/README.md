@@ -2,6 +2,10 @@
 
 La configuración Docker es compartida por el grupo; las contraseñas y los datos son locales a cada integrante. El archivo `local-config/sqlserver-variables.example` contiene solo nombres de variables y valores de ejemplo.
 
+## Requisitos
+
+Para ejecutar `scripts/bootstrap-database.sh` necesitas Bash (Linux, Git Bash o WSL) y Python 3.
+
 ## Preparación
 
 1. Copia `local-config/sqlserver-variables.example` a `.env` en la raíz del repositorio. `.env` está excluido por `.gitignore`; no lo compartas ni lo agregues a Git.
