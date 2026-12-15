@@ -14,7 +14,7 @@ La base será local a cada Docker; compartir Compose no comparte el volumen ni l
 - T-DKR-001 — S1/S3, route: inline; crear Compose y bootstrap reproducible, plantilla `local-config/sqlserver-variables.example` sin secretos y reglas de ignore; verificar configuración estática, no tocar volúmenes existentes; commit: `81b3567 feat(docker): add shared SQL Server development stack`.
 - T-DKR-002 — S2/S3, route: inline; conectar User Secrets/configuración de migraciones, traducir README y docs del proyecto al español, explicar operación grupal; verificar rutas y que no haya credenciales versionadas; commit: `ce7d436 feat(database): wire EF secrets and document Docker setup`.
 - T-DKR-003 — S1/S3, route: inline; levantar solo el servicio nuevo, comprobar salud, provisionar usuario de aplicación no-sa y aplicar `InitialCreate` a esa base local; validar tablas/seed, no borrar el volumen; commit proposal: `feat(database): initialize POS schema in Docker`.
-- T-DKR-004 — S3, route: inline; atender tres advisories no bloqueantes de la review cerrada: validar variables desconocidas sin ocultar errores, reportar UTF-8 inválido claramente y documentar Python 3; verificar entradas inválidas en aislamiento y no tocar `.env`; `Risk: item 2 (validación de configuración local con credenciales)`; primary commit: `74c6c33 fix(security): validate Docker bootstrap settings`.
+- T-DKR-004 — S3, route: inline; atender tres advisories no bloqueantes de la review cerrada: validar variables desconocidas sin ocultar errores, reportar UTF-8 inválido claramente y documentar Python 3; verificar entradas inválidas en aislamiento y no tocar `.env`; `Risk: item 2 (validación de configuración local con credenciales)`; commits: `74c6c33 fix(security): validate Docker bootstrap settings` (implementación) y `73e69b0 fix(security): preserve bootstrap EULA message` (corrección).
 
 ## Log
 
@@ -44,3 +44,7 @@ La review del rango `81b3567..ce7d436` cerró aprobada y quemó su autoridad; no
 ### L5 — Corrección R3-001
 
 El STATUS nativo indicó `corrected_candidate_unavailable`: cambiar el candidato y volver a consultar STATUS. Se restauró exactamente el mensaje de EULA histórico del base commit; el test exige la mención a `.env`. Las 3 pruebas, `bash -n` y `git diff --check` pasaron. No se accedió al archivo local de variables ni se inició Docker.
+
+### L6 — Cierre T-DKR-004
+
+La review nativa del rango `ce7d436..73e69b0` cerró aprobada tras targeted validation y acknowledgement; su autoridad quedó consumida, sin autorizar entrega. R4-001 permaneció como warning informativo no bloqueante, sin corrección en esa review y sin reintentarla. No se inició Docker ni se aplicó migración.
