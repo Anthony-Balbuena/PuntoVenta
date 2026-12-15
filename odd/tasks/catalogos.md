@@ -15,7 +15,7 @@ Rama: `feature/catalogos`, creada desde `origin/main`; integración posterior me
 ## Tasks
 
 - T-CAT-001 — S1, S3–S7; route: inline; status: done; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: `6dc79ca feat(catalogs): add category management`.
-- T-CAT-002 — S1, S3–S7; route: inline; status: pending; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
+- T-CAT-002 — S1, S3–S7; route: inline; status: in_progress; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence pending; Web pending.
 - T-CAT-003 — S1–S7; route: inline; status: pending; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
 
 ## Log
@@ -75,3 +75,31 @@ El verifier confirmó S1/S3 para Categorías; S2 y Clientes/Productos permanecen
 ### L14 — Cierre de review nativa de T-CAT-001
 
 `gentle_review_run` sobre el commit `6dc79ca` cerró con `native-approved-acknowledgement-completed`; autoridad quemada. No se devolvieron findings ni correcciones. El forecast devuelto fue: tool `gentle_review_capture_group`; status `blocked`; outcome `reviewer-model-run-forecast`; `cost_forecast`: transport `pi_host_relay`, 3 model runs, lenses `review-risk`, `review-readability`, `review-reliability`; mutation false/none; blocker: category consent, scope review-step, actor user, automatic_retry false, next_step “Resolve the returned consent or model-run confirmation through the host using its current binding. This diagnostic grants no consent.” La salida final del lifecycle fue closed/approved/acknowledged.
+
+### L15 — Decisión de rama para T-CAT-002
+
+El usuario eligió seguir en `feature/catalogos` para el CRUD de Clientes, con un commit separado; no crear una rama exclusiva para Clientes.
+
+### L16 — Exploración de persistencia de Clientes
+
+El mapa source-only confirma que `IClienteRepository` ya ofrece `GetByIdAsync`, `HasSalesAsync`, `AddAsync` y `Remove`, pero no listado. `ClienteConfiguration` limita Nombre a 150, Cédula/RNC y Teléfono a 20, Correo a 254; `VentaConfiguration` tiene FK restrictiva. T-CAT-002 agregará consulta de listado, validación alineada con DB y resultado claro al bloquear eliminación antes de intentar borrar.
+
+### L17 — RED del controlador de Clientes
+
+Las pruebas del servicio pasaron: 28 xUnit totales. La nueva prueba RED del controlador terminó con CS0246 porque `ClientesController` aún no existía; este es el resultado esperado antes de implementar MVC. El comando completó con código 1 en 10 s.
+
+### L18 — GREEN de CRUD de Clientes
+
+El primer GREEN del controlador falló al compilar las pruebas porque `CancellationToken` era obligatorio en invocaciones directas; se corrigieron las acciones para que sea opcional. En `job-16` terminaron 33 xUnit sin fallos, `dotnet build PuntoVenta.sln` con 0 warnings/errores, 3 pruebas Python y `git diff --check` limpios. Verificación independiente, commit y review nativa aún pendientes.
+
+### L19 — Verificación independiente de T-CAT-002
+
+El verifier source-only confirmó S1, S3–S7 para Clientes; no encontró blockers. Revisó bounds de DataAnnotations/DB, guard `HasSalesAsync` antes de remover/guardar, mensaje claro, entidad rastreada para editar, validación de ID, scoped DI, dependencias Onion, vistas/validación/antiforgery, un solo enlace de Clientes y solución de cuatro proyectos. No ejecutó comandos; las 33 xUnit, build, Python y diff check son evidencia del padre. S2/Product CRUD sigue diferido.
+
+### L20 — Clasificación de riesgo
+
+T-CAT-002 también modifica la navegación compartida en `_Layout.cshtml`; por ello la tarea lleva `Risk: item 3` además de item 1 por la mutación protegida de registros.
+
+### L21 — Rebanadas de commit para T-CAT-002
+
+El candidato completo tiene aproximadamente 836 líneas en 17 archivos. Para reducir la carga de revisión, T-CAT-002 se dividirá en dos commits de aproximadamente 400 líneas: Application/persistencia/pruebas de servicio y Web/vistas/navegación/pruebas de controlador. Ambos siguen en `feature/catalogos` y cada candidato requiere su review nativa por los riesgos aplicables.
