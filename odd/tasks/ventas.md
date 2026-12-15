@@ -13,10 +13,10 @@ Branch: `feature/ventas`, based on `feature/catalogos`; do not push or merge wit
 
 - T-SALES-001 — S1–S2; route: inline; status: pending database-level concurrency proof; Application use case, server-side validation, computed totals, stock concurrency handling, invoice number and transaction that saves the confirmed sale and deducts stock; service tests; `Risk: item 1 (sale/invoice/stock persistence), item 4 (concurrent stock updates)`; commit: `07f8a89fe550495e9975372ed9d062581640fd4d`.
 - T-SALES-002 — S1; route: inline; status: pending browser-flow proof; MVC sale-entry form for client and multiple product/quantity rows, client/server validation, accessible navigation, controller tests; `Risk: item 1 (persisted sale flow), item 3 (shared navigation/routes)`; commit: `422edfd`.
-- T-SALES-003 — S3; route: inline; status: in progress; sales list/detail and printable persisted invoice, repository read queries and Web tests; `Risk: none (additive read-only queries and routes; no existing contract changed)`; commit: pending.
-- T-SALES-004 — S1–S4; route: inline; status: pending; full verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; commit: pending.
+- T-SALES-003 — S3; route: inline; status: done; sales list/detail and printable persisted invoice, repository read queries and Web tests; `Risk: none (additive read-only queries and routes; no existing contract changed)`; commit: `a50a884`.
+- T-SALES-004 — S1–S4; route: inline; status: in progress; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
 - T-SALES-005 — S2; route: inline when a safe isolated SQL Server test environment is available; status: blocked waiting for that environment; verify real concurrent stock updates and database rollback; `Risk: item 1 (persisted stock/sale consistency), item 4 (concurrency)`; commit: pending.
-- T-SALES-006 — S1; route: inline when a browser test environment is available; status: blocked waiting for browser-flow verification; exercise add/remove/reindex, validation state, and live totals; `Risk: item 6 (no automated test currently catches browser regressions)`; commit: pending.
+- T-SALES-006 — S1, S3; route: inline when a browser test environment is available; status: blocked waiting for browser-flow verification; exercise form add/remove/reindex, validation state and live totals, plus invoice print preview; `Risk: item 6 (no automated test currently catches browser regressions)`; commit: pending.
 
 ## Log
 
@@ -42,8 +42,16 @@ Commit `422edfd` adds the MVC sale-entry form, its JavaScript line-item preview,
 
 ### L6 — Plan reconciliation and current branch state
 
-A read-only check confirmed branch `feature/ventas` at `422edfd`, based on published `feature/catalogos`; no source changes are currently staged or unstaged. Only `.directory`, `PuntoVenta.zip`, and `odd/tasks/ventas.md` are untracked; `.directory` and `PuntoVenta.zip` remain excluded from commits. The todo correctly keeps T-SALES-001 and T-SALES-002 pending their specific proof gaps, T-SALES-005 and T-SALES-006 blocked, and T-SALES-003 in progress. Added S4 to preserve the user's plan/explanation request and linked the final handoff task to it. No new code or check was claimed done by this audit.
+At the time of the audit, a read-only check confirmed branch `feature/ventas` at `422edfd`, based on published `feature/catalogos`; no source changes were staged or unstaged. `.directory`, `PuntoVenta.zip`, and `odd/tasks/ventas.md` were untracked; `.directory` and `PuntoVenta.zip` remain excluded from commits. The todo correctly keeps T-SALES-001 and T-SALES-002 pending their specific proof gaps, T-SALES-005 and T-SALES-006 blocked, and T-SALES-003 in progress. Added S4 to preserve the user's plan/explanation request and linked the final handoff task to it. No new code or check was claimed done by this audit.
 
 ### L7 — T-SALES-003 implementation and verification
 
-Added read-only repository queries and Application projections for persisted sales, exposed Index/Details/Invoice GET actions, and added Spanish list/detail/printable-invoice views. The invoice page has a print action and print-only layout rules. Sales-focused tests passed 17/17; full xUnit passed 81/81; `PuntoVenta.sln` built with 0 warnings/errors; `git diff --check` passed. Tests cover summary/detail mapping, route results, and not-found responses. No browser print-preview/manual rendering or SQL Server query run was performed. The work-unit commit is to be recorded after commit.
+Added read-only repository queries and Application projections for persisted sales, exposed Index/Details/Invoice GET actions, and added Spanish list/detail/printable-invoice views. The invoice page has a print action and print-only layout rules. Sales-focused tests passed 17/17; full xUnit passed 81/81; `PuntoVenta.sln` built with 0 warnings/errors; `git diff --check` passed. Tests cover summary/detail mapping, route results, and not-found responses. No browser print-preview/manual rendering or SQL Server query run was performed.
+
+### L8 — T-SALES-003 work-unit closure
+
+Commit `a50a884` contains the list/detail/printable-invoice implementation, its tests, and this task evidence. Sales-focused tests passed 17/17; full xUnit passed 81/81; solution build passed with 0 warnings/errors; `git diff --check` passed. Native assess for `HEAD^..HEAD` reported medium/native medium risk, `reviewDue: false` (`under_budget`), and no independent verifier required; no native review was started. No SQL Server query or browser print-preview run was performed; T-SALES-005 and T-SALES-006 retain those proof gaps. T-SALES-003 is complete as an implementation task, not as a claim of runtime browser/database verification.
+
+### L9 — T-SALES-004 handoff state
+
+The accessible code walkthrough will be delivered with this handoff. T-SALES-004 remains open until the SQL Server proof in T-SALES-005 and browser-flow/print-preview proof in T-SALES-006 become available; no completion is claimed for those checks.
