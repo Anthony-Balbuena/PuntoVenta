@@ -8,15 +8,17 @@ Branch: `feature/ventas`, based on `feature/catalogos`; do not push or merge wit
 2. **S2 — Confirmación y persistencia atómica.** “Guardar venta, detalles, factura y descuento de stock en una transacción; impedir editar o borrar ventas confirmadas.”
 3. **S3 — Consulta e impresión.** “Listado y detalle de ventas; factura imprimible, consultable después de vender.”
 4. **S4 — Plan y explicación del código.** “dale con el de ventas dame en plñan explicandome todo lo que vas a hacer y explicame el codigo”
+5. **S5 — Publicación autorizada de la rama de Ventas.** “pushea la de venta”
 
 ## Tasks
 
 - T-SALES-001 — S1–S2; route: inline; status: pending database-level concurrency proof; Application use case, server-side validation, computed totals, stock concurrency handling, invoice number and transaction that saves the confirmed sale and deducts stock; service tests; `Risk: item 1 (sale/invoice/stock persistence), item 4 (concurrent stock updates)`; commit: `07f8a89fe550495e9975372ed9d062581640fd4d`.
 - T-SALES-002 — S1; route: inline; status: pending browser-flow proof; MVC sale-entry form for client and multiple product/quantity rows, client/server validation, accessible navigation, controller tests; `Risk: item 1 (persisted sale flow), item 3 (shared navigation/routes)`; commit: `422edfd`.
 - T-SALES-003 — S3; route: inline; status: done; sales list/detail and printable persisted invoice, repository read queries and Web tests; `Risk: none (additive read-only queries and routes; no existing contract changed)`; commit: `a50a884`.
-- T-SALES-004 — S1–S4; route: inline; status: in progress; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
+- T-SALES-004 — S1–S4; route: inline; status: pending; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
 - T-SALES-005 — S2; route: inline when a safe isolated SQL Server test environment is available; status: blocked waiting for that environment; verify real concurrent stock updates and database rollback; `Risk: item 1 (persisted stock/sale consistency), item 4 (concurrency)`; commit: pending.
 - T-SALES-006 — S1, S3; route: inline when a browser test environment is available; status: blocked waiting for browser-flow verification; exercise form add/remove/reindex, validation state and live totals, plus invoice print preview; `Risk: item 6 (no automated test currently catches browser regressions)`; commit: pending.
+- T-SALES-007 — S5; route: inline; status: in progress; push local `feature/ventas` to `origin` and set upstream; no PR/merge; `Risk: item 5 (publishing a branch)`; commit: pending push evidence.
 
 ## Log
 
@@ -54,4 +56,8 @@ Commit `a50a884` contains the list/detail/printable-invoice implementation, its 
 
 ### L9 — T-SALES-004 handoff state
 
-The accessible code walkthrough will be delivered with this handoff. T-SALES-004 remains open until the SQL Server proof in T-SALES-005 and browser-flow/print-preview proof in T-SALES-006 become available; no completion is claimed for those checks.
+The accessible code walkthrough is pending delivery with the final handoff. T-SALES-004 remains open until the SQL Server proof in T-SALES-005 and browser-flow/print-preview proof in T-SALES-006 become available; no completion is claimed for those checks.
+
+### L10 — User authorization to push
+
+The user explicitly said “pushea la de venta” after confirming `feature/ventas` is the Sales branch. The branch is four commits ahead of `origin/feature/catalogos`; `origin/feature/ventas` did not exist, and the only untracked paths are excluded `.directory` and `PuntoVenta.zip`. Native assess of the committed range reported medium risk and `reviewDue: false` (`under_budget`). This authorizes pushing `feature/ventas` only; no PR or merge was requested.
