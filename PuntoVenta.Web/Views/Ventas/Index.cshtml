@@ -1,0 +1,49 @@
+@model IReadOnlyList<PuntoVenta.Application.Ventas.VentaResumenModel>
+
+@{
+    ViewData["Title"] = "Ventas";
+}
+
+<h1>Ventas</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nueva venta</a>
+</p>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Todavía no hay ventas registradas.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Factura</th>
+                    <th>Cliente</th>
+                    <th class="text-end">Total</th>
+                    <th><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var venta in Model)
+            {
+                <tr>
+                    <td>@venta.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@venta.NumeroFactura</td>
+                    <td>@venta.ClienteNombre</td>
+                    <td class="text-end">@venta.Total.ToString("0.00")</td>
+                    <td><a asp-action="Details" asp-route-id="@venta.Id">Ver detalle</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

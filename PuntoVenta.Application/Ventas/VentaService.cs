@@ -13,6 +13,21 @@ public sealed class VentaService(
 {
     private const decimal ImporteMaximo = 9_999_999_999_999_999.99m;
 
+    public async Task<IReadOnlyList<VentaResumenModel>> ListarAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var ventas = await ventaRepository.GetAllAsync(cancellationToken);
+        return ventas.Select(MapResumen).ToArray();
+    }
+
+    public async Task<VentaDetalleModel?> ObtenerDetalleAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        var venta = await ventaRepository.GetByIdAsync(id, cancellationToken);
+        return venta is null ? null : MapDetalle(venta);
+    }
+
     public async Task<VentaCreacionResultado> ConfirmarAsync(
         VentaFormModel model,
         CancellationToken cancellationToken = default)
@@ -157,4 +172,32 @@ public sealed class VentaService(
                 "El stock cambió mientras se confirmaba la venta. Actualice la pantalla e intente de nuevo.");
         }
     }
+
+    private static VentaResumenModel MapResumen(Venta venta) => new()
+    {
+        Id = venta.Id,
+        Fecha = venta.Fecha,
+        ClienteNombre = venta.Cliente.Nombre,
+        NumeroFactura = venta.Factura?.Numero ?? "Sin factura",
+        Total = venta.Total
+    };
+
+    private static VentaDetalleModel MapDetalle(Venta venta) => new()
+    {
+        Id = venta.Id,
+        Fecha = venta.Fecha,
+        ClienteNombre = venta.Cliente.Nombre,
+        NumeroFactura = venta.Factura?.Numero ?? "Sin factura",
+        Total = venta.Total,
+        Detalles = venta.Detalles
+            .OrderBy(detalle => detalle.Id)
+            .Select(detalle => new VentaDetalleLineaModel
+            {
+                ProductoNombre = detalle.Producto.Nombre,
+                Cantidad = detalle.Cantidad,
+                PrecioUnitario = detalle.PrecioUnitario,
+                Subtotal = detalle.Subtotal
+            })
+            .ToArray()
+    };
 }

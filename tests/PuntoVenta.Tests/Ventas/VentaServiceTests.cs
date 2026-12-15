@@ -167,6 +167,90 @@ public sealed class VentaServiceTests
         Assert.Equal(1, fixture.UnitOfWork.RollbackCount);
     }
 
+    [Fact]
+    public async Task ListarAsync_proyecta_los_datos_de_factura_cliente_y_total()
+    {
+        var fixture = CreateFixture(CreateProduct(id: 10, price: 9.25m, stock: 5));
+        var sale = CreatePersistedSale();
+        fixture.Ventas.Ventas.Add(sale);
+
+        var result = await fixture.Service.ListarAsync();
+
+        var summary = Assert.Single(result);
+        Assert.Equal(101, summary.Id);
+        Assert.Equal(sale.Fecha, summary.Fecha);
+        Assert.Equal("Cliente de prueba", summary.ClienteNombre);
+        Assert.Equal("FAC-000101", summary.NumeroFactura);
+        Assert.Equal(18.50m, summary.Total);
+    }
+
+    [Fact]
+    public async Task ObtenerDetalleAsync_proyecta_las_lineas_guardadas_y_devuelve_null_si_no_existe()
+    {
+        var fixture = CreateFixture(CreateProduct(id: 10, price: 9.25m, stock: 5));
+        var sale = CreatePersistedSale();
+        fixture.Ventas.Ventas.Add(sale);
+
+        var result = await fixture.Service.ObtenerDetalleAsync(101);
+        var detail = Assert.IsType<VentaDetalleModel>(result);
+        var line = Assert.Single(detail.Detalles);
+
+        Assert.Equal(101, detail.Id);
+        Assert.Equal(sale.Fecha, detail.Fecha);
+        Assert.Equal("Cliente de prueba", detail.ClienteNombre);
+        Assert.Equal("FAC-000101", detail.NumeroFactura);
+        Assert.Equal(18.50m, detail.Total);
+        Assert.Equal("Arroz", line.ProductoNombre);
+        Assert.Equal(2, line.Cantidad);
+        Assert.Equal(9.25m, line.PrecioUnitario);
+        Assert.Equal(18.50m, line.Subtotal);
+        Assert.Null(await fixture.Service.ObtenerDetalleAsync(404));
+    }
+
+    private static Venta CreatePersistedSale()
+    {
+        var saleDate = new DateTime(2026, 12, 15, 12, 30, 0, DateTimeKind.Utc);
+        var client = new Cliente { Id = 1, Nombre = "Cliente de prueba" };
+        var product = new Producto
+        {
+            Id = 10,
+            Nombre = "Arroz",
+            Precio = 9.25m,
+            Stock = 3,
+            CategoriaId = 1
+        };
+        var sale = new Venta
+        {
+            Id = 101,
+            Fecha = saleDate,
+            ClienteId = client.Id,
+            Cliente = client,
+            Total = 18.50m
+        };
+        sale.Factura = new Factura
+        {
+            Id = 101,
+            VentaId = sale.Id,
+            Numero = "FAC-000101",
+            Fecha = saleDate,
+            Total = sale.Total,
+            Venta = sale
+        };
+        sale.Detalles.Add(new DetalleVenta
+        {
+            Id = 1,
+            VentaId = sale.Id,
+            ProductoId = product.Id,
+            Cantidad = 2,
+            PrecioUnitario = 9.25m,
+            Subtotal = 18.50m,
+            Venta = sale,
+            Producto = product
+        });
+
+        return sale;
+    }
+
     private static Producto CreateProduct(int id, decimal price, int stock) => new()
     {
         Id = id,
@@ -275,6 +359,9 @@ public sealed class VentaServiceTests
     private sealed class FakeVentaRepository : IVentaRepository
     {
         public List<Venta> Ventas { get; } = [];
+
+        public Task<IReadOnlyList<Venta>> GetAllAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Venta>>(Ventas.ToArray());
 
         public Task<Venta?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Ventas.FirstOrDefault(venta => venta.Id == id));

@@ -80,6 +80,69 @@ public sealed class VentasControllerTests
         Assert.True(fixture.Ventas.ConfirmCalled);
     }
 
+    [Fact]
+    public async Task Index_get_devuelve_ventas_del_servicio()
+    {
+        var fixture = CreateFixture();
+        fixture.Ventas.Resumen = [new VentaResumenModel { Id = 321, NumeroFactura = "FAC-000321" }];
+
+        var result = await fixture.Controller.Index();
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Same(fixture.Ventas.Resumen, view.Model);
+        Assert.True(fixture.Ventas.ListCalled);
+    }
+
+    [Fact]
+    public async Task Details_get_devuelve_detalle_de_venta_existente()
+    {
+        var fixture = CreateFixture();
+        fixture.Ventas.Detalle = new VentaDetalleModel { Id = 321, NumeroFactura = "FAC-000321" };
+
+        var result = await fixture.Controller.Details(321);
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Same(fixture.Ventas.Detalle, view.Model);
+        Assert.Equal(321, fixture.Ventas.RequestedId);
+        Assert.Null(view.ViewName);
+    }
+
+    [Fact]
+    public async Task Details_get_devuelve_404_si_la_venta_no_existe()
+    {
+        var fixture = CreateFixture();
+
+        var result = await fixture.Controller.Details(404);
+
+        Assert.IsType<NotFoundResult>(result);
+        Assert.Equal(404, fixture.Ventas.RequestedId);
+    }
+
+    [Fact]
+    public async Task Invoice_get_devuelve_la_vista_imprimible_de_la_factura()
+    {
+        var fixture = CreateFixture();
+        fixture.Ventas.Detalle = new VentaDetalleModel { Id = 321, NumeroFactura = "FAC-000321" };
+
+        var result = await fixture.Controller.Invoice(321);
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Equal("Invoice", view.ViewName);
+        Assert.Same(fixture.Ventas.Detalle, view.Model);
+        Assert.Equal(321, fixture.Ventas.RequestedId);
+    }
+
+    [Fact]
+    public async Task Invoice_get_devuelve_404_si_la_venta_no_existe()
+    {
+        var fixture = CreateFixture();
+
+        var result = await fixture.Controller.Invoice(404);
+
+        Assert.IsType<NotFoundResult>(result);
+        Assert.Equal(404, fixture.Ventas.RequestedId);
+    }
+
     private static VentaFormModel ValidModel() => new()
     {
         ClienteId = 2,
@@ -122,6 +185,25 @@ public sealed class VentasControllerTests
         public VentaCreacionResultado Result { get; set; } = VentaCreacionResultado.Confirmada(1);
         public bool ConfirmCalled { get; private set; }
         public VentaFormModel? Model { get; private set; }
+        public IReadOnlyList<VentaResumenModel> Resumen { get; set; } = [];
+        public VentaDetalleModel? Detalle { get; set; }
+        public bool ListCalled { get; private set; }
+        public int? RequestedId { get; private set; }
+
+        public Task<IReadOnlyList<VentaResumenModel>> ListarAsync(
+            CancellationToken cancellationToken = default)
+        {
+            ListCalled = true;
+            return Task.FromResult(Resumen);
+        }
+
+        public Task<VentaDetalleModel?> ObtenerDetalleAsync(
+            int id,
+            CancellationToken cancellationToken = default)
+        {
+            RequestedId = id;
+            return Task.FromResult(Detalle);
+        }
 
         public Task<VentaCreacionResultado> ConfirmarAsync(
             VentaFormModel model,

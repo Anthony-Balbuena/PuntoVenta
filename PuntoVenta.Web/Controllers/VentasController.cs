@@ -11,6 +11,27 @@ public sealed class VentasController(
     IProductoService productoService) : Controller
 {
     [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
+    {
+        var ventas = await ventaService.ListarAsync(cancellationToken);
+        return View(ventas);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken = default)
+    {
+        var venta = await ventaService.ObtenerDetalleAsync(id, cancellationToken);
+        return venta is null ? NotFound() : View(venta);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Invoice(int id, CancellationToken cancellationToken = default)
+    {
+        var venta = await ventaService.ObtenerDetalleAsync(id, cancellationToken);
+        return venta is null ? NotFound() : View("Invoice", venta);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken = default)
     {
         var model = new VentaFormModel
