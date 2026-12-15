@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- This environment's .NET 10 SDK omits PrunePackageData; pruning only optimizes restore. -->
+    <RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>
+  </PropertyGroup>
+</Project>
