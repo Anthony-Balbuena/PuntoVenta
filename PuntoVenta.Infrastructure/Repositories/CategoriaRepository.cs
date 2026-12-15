@@ -7,6 +7,9 @@ namespace PuntoVenta.Infrastructure.Repositories;
 
 public sealed class CategoriaRepository(AppDbContext context) : ICategoriaRepository
 {
+    public async Task<IReadOnlyList<Categoria>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await context.Categorias.AsNoTracking().ToListAsync(cancellationToken);
+
     public Task<Categoria?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
         context.Categorias.FirstOrDefaultAsync(categoria => categoria.Id == id, cancellationToken);
 

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PuntoVenta.Application.Abstractions;
+using PuntoVenta.Application.Catalogos;
 using PuntoVenta.Domain.Repositories;
 using PuntoVenta.Infrastructure.Data;
 using PuntoVenta.Infrastructure.Persistence;
@@ -25,6 +26,7 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+        services.AddScoped<ICategoriaService, CategoriaService>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<IVentaRepository, VentaRepository>();
