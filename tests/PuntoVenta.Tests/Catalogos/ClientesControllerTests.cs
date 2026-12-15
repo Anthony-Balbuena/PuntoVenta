@@ -37,13 +37,15 @@ public sealed class ClientesControllerTests
     }
 
     [Fact]
-    public async Task Details_returns_not_found_when_client_does_not_exist()
+    public async Task Details_returns_not_found_and_forwards_requested_id_when_client_does_not_exist()
     {
-        var controller = CreateController(new FakeClienteService { Client = null });
+        var service = new FakeClienteService { Client = null };
+        var controller = CreateController(service);
 
         var result = await controller.Details(99);
 
         Assert.IsType<NotFoundResult>(result);
+        Assert.Equal(99, service.LastRequestedId);
     }
 
     [Fact]
@@ -58,6 +60,19 @@ public sealed class ClientesControllerTests
 
         Assert.IsType<ViewResult>(result);
         Assert.False(service.UpdateCalled);
+    }
+
+    [Fact]
+    public async Task Edit_returns_not_found_when_service_reports_missing_client()
+    {
+        var service = new FakeClienteService { UpdateResult = false };
+        var controller = CreateController(service);
+        var model = new ClienteFormModel { Id = 5, Nombre = "Ana Pérez" };
+
+        var result = await controller.Edit(5, model);
+
+        Assert.IsType<NotFoundResult>(result);
+        Assert.True(service.UpdateCalled);
     }
 
     [Fact]
@@ -89,6 +104,8 @@ public sealed class ClientesControllerTests
     {
         public ClienteFormModel? Client { get; init; } = new() { Id = 5, Nombre = "Ana Pérez" };
         public ClienteDeleteResult DeleteResult { get; init; } = ClienteDeleteResult.Deleted;
+        public bool UpdateResult { get; init; } = true;
+        public int? LastRequestedId { get; private set; }
         public bool CreateCalled { get; private set; }
         public bool UpdateCalled { get; private set; }
         public bool DeleteCalled { get; private set; }
@@ -97,8 +114,11 @@ public sealed class ClientesControllerTests
         public Task<IReadOnlyList<ClienteFormModel>> GetAllAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ClienteFormModel>>([]);
 
-        public Task<ClienteFormModel?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Client);
+        public Task<ClienteFormModel?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            LastRequestedId = id;
+            return Task.FromResult(Client);
+        }
 
         public Task<int> CreateAsync(ClienteFormModel model, CancellationToken cancellationToken = default)
         {
@@ -110,7 +130,7 @@ public sealed class ClientesControllerTests
         public Task<bool> UpdateAsync(int id, ClienteFormModel model, CancellationToken cancellationToken = default)
         {
             UpdateCalled = true;
-            return Task.FromResult(true);
+            return Task.FromResult(UpdateResult);
         }
 
         public Task<ClienteDeleteResult> DeleteAsync(int id, CancellationToken cancellationToken = default)

@@ -15,7 +15,7 @@ Rama: `feature/catalogos`, creada desde `origin/main`; integración posterior me
 ## Tasks
 
 - T-CAT-001 — S1, S3–S7; route: inline; status: done; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: `6dc79ca feat(catalogs): add category management`.
-- T-CAT-002 — S1, S3–S7; route: inline; status: in_progress; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence `bbb4d65`; Web pending.
+- T-CAT-002 — S1, S3–S7; route: inline; status: in_progress; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence `bbb4d65`; Web `8ffa6c8`; test-hardening follow-up (34 xUnit passing), commit pending.
 - T-CAT-003 — S1–S7; route: inline; status: pending; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
 
 ## Log
@@ -107,3 +107,15 @@ El candidato completo tiene aproximadamente 836 líneas en 17 archivos. Para red
 ### L22 — Review nativa de la slice Application/persistencia
 
 La review del commit `bbb4d65` cerró `native-approved-acknowledgement-completed`; autoridad quemada y sin findings/correcciones devueltos. Forecast: tool `gentle_review_capture_group`; status `blocked`; outcome `reviewer-model-run-forecast`; `cost_forecast` transport `pi_host_relay`, `model_runs: 3`, lenses `review-risk`, `review-readability`, `review-reliability`; `mutation_performed: false`, `mutation_outcome: none`; blocker category `consent`, scope `review-step`, actor `user`, `automatic_retry: false`, next_step “Resolve the returned consent or model-run confirmation through the host using its current binding. This diagnostic grants no consent.” El resultado final fue `closed`/`approved`/`acknowledged`.
+
+### L23 — Review nativa de la slice Web
+
+La review del commit `8ffa6c8` cerró `native-approved-acknowledgement-completed`; autoridad quemada. Devolvió dos warnings informativos no bloqueantes:
+- R3-001, `tests/PuntoVenta.Tests/Catalogos/ClientesControllerTests.cs:38`: “The missing-client test configures the fake to return null for every ID, so it does not prove that Details passes the requested ID to the service; a lookup bug could still pass this test.”
+- R3-002, `tests/PuntoVenta.Tests/Catalogos/ClientesControllerTests.cs:93`: “The fake UpdateAsync always returns true, leaving the controller's not-found response when an update loses a race with deletion or the record disappears otherwise untested.”
+
+Forecast: tool `gentle_review_capture_group`; status `blocked`; outcome `reviewer-model-run-forecast`; `cost_forecast` transport `pi_host_relay`, `model_runs: 3`, lenses `review-risk`, `review-readability`, `review-reliability`; `mutation_performed: false`, `mutation_outcome: none`; blocker category `consent`, scope `review-step`, actor `user`, `automatic_retry: false`, next_step “Resolve the returned consent or model-run confirmation through the host using its current binding. This diagnostic grants no consent.” A raíz de los warnings, agregué dos pruebas de follow-up; no se reabre esta review cerrada.
+
+### L24 — GREEN del refuerzo de pruebas
+
+Las pruebas ahora verifican que Details reenvíe el ID solicitado y que Edit devuelva NotFound si el servicio informa que el cliente ya no existe. `dotnet test tests/PuntoVenta.Tests/PuntoVenta.Tests.csproj --no-restore --nologo` pasó con 34 pruebas; no hubo cambios de producción. La review aprobada de `8ffa6c8` permanece cerrada; este refuerzo se registra como un nuevo cambio de tests.
