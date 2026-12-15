@@ -16,7 +16,7 @@ Rama: `feature/catalogos`, creada desde `origin/main`; integración posterior me
 
 - T-CAT-001 — S1, S3–S7; route: inline; status: done; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: `6dc79ca feat(catalogs): add category management`.
 - T-CAT-002 — S1, S3–S7; route: inline; status: done; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence `bbb4d65`; Web `8ffa6c8`; test hardening `9ee13ca`.
-- T-CAT-003 — S1–S7; route: inline; status: pending; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
+- T-CAT-003 — S1–S7; route: inline; status: done; branch: `feature/catalogos`; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 4 (optimistic concurrency via RowVersion)`; commits: Application/persistence/tests `7421735`; Web/tests `fc384f8`; RowVersion hardening `608afa4`.
 
 ## Log
 
@@ -123,3 +123,43 @@ Las pruebas ahora verifican que Details reenvíe el ID solicitado y que Edit dev
 ### L25 — Cierre de T-CAT-002
 
 El refuerzo de pruebas quedó en `9ee13ca`. `gentle_review assess` del commit lo clasificó `medium`, con `reviewDue: false` (`under_budget`); no corresponde iniciar otra review nativa. Verificación completa de T2: 34 xUnit, build de producción con 0 warnings/errores, 3 Python, diff check limpio, verificación source-only independiente positiva y las dos slices de código aprobadas/acknowledged por review nativa.
+
+### L26 — Rama para T-CAT-003
+
+La selección del usuario fue continuar los catálogos en `feature/catalogos`, con commit separado por CRUD; T-CAT-003 seguirá en esa rama, sin integrar a `main` ni crear una rama exclusiva para Productos.
+
+### L27 — Descubrimiento de productos y concurrencia
+
+`ProductoConfiguration` impone Nombre requerido/max 150, Precio decimal(18,2) no negativo, Stock no negativo, categoría y `RowVersion.IsRowVersion()`. `ProductoRepository` ya tiene `HasSalesAsync` y lookup rastreado, pero carece de listado/búsqueda y edición. El UoW traduce `DbUpdateConcurrencyException` a `ConflictoConcurrenciaException`; ninguna capa MVC la captura hoy. Decisión: el formulario de edición llevará el `RowVersion` original; el repositorio configurará el valor original en EF antes de guardar por el UoW; el controller capturará el conflicto y mostrará mensaje accionable en español. La búsqueda por nombre será parcial (`Contains`) y la lista de categorías se recargará en GET y POST inválido/conflictivo.
+
+### L28 — RED inicial de servicio de Productos
+
+Las pruebas de servicio/repositorio de T-CAT-003 se escribieron antes de la implementación. El test run terminó con código 1 por CS0246: `ProductoFormModel` todavía no existe. Fue el RED esperado; no se ejecutó lógica de Productos.
+
+### L29 — GREEN de servicio/infra de Productos
+
+Tras implementar el form model, servicio, repositorio, búsqueda, mapeo de categoría, DI y token RowVersion original, `dotnet test tests/PuntoVenta.Tests/PuntoVenta.Tests.csproj --no-restore --nologo` pasó con 49 pruebas. Se corrigió el mensaje de Range de Precio para representar ambos límites; la prueba de precio negativo y la de precisión máxima ahora comparten una descripción fiel.
+
+### L30 — RED del controller de Productos
+
+Las pruebas nuevas de MVC fallaron antes de implementar el controller con CS0246: `ProductosController` no existía (job-21, código 1, 11 s). Luego se implementó controller, carga/validación real de categorías, manejo de conflicto de concurrencia, cinco vistas y navegación. La suite completa MVC/servicio está pendiente de rerun.
+
+### L31 — Hallazgo del verifier de T-CAT-003
+
+La revisión source-only encontró que `Range` valida el rango decimal, pero no la escala `decimal(18,2)`: un precio `1.001` pasaba la validación del servidor aunque el formulario ya usa `step=0.01`. Este es un blocker S1; se añadió validación `IValidatableObject` de máximo dos decimales y prueba exacta. Test-first observado: el nuevo test falla sin la regla (job-23, 58 pass/1 fail); luego pasa con ella (job-24, 59 pass). El `step=0.01` existente conserva validación nativa del navegador. Build/Python/diff y segunda lectura independiente aún pendientes.
+
+### L32 — Review nativa del backend de Productos
+
+El commit `7421735` recibió review nativa sobre el rango comprometido, con lentes risk, resilience, readability y reliability. Tras autorización explícita del forecast de 4 ejecuciones, la captura cerró `approved` y `native-approved-acknowledgement-completed`; autoridad consumida. No hubo corrección ni se reabrió este candidato. Se registró el warning no bloqueante R3-001 en `ProductoService.cs:50`; claim original: “UpdateAsync does not verify that the supplied model.RowVersion is present or matches the expected token length before using it as the concurrency original value. A missing or malformed token can lead to a failed persistence operation rather than a controlled stale-edit result, and this path is not covered by the service tests.” El controller ya rechaza token vacío y captura `ConflictoConcurrenciaException`; no se modificó el candidato aprobado.
+
+### L33 — Review nativa de la slice Web de Productos
+
+El commit `fc384f8` recibió review nativa en las cuatro lentes risk, resilience, readability y reliability. Tras autorización explícita del forecast, la captura cerró `approved` y `native-approved-acknowledgement-completed`; autoridad consumida. Advisory no bloqueante R3-001 en `ProductosController.cs:73-78`; claim original: “Edit dereferences RowVersion before checking ModelState. If model binding reports a malformed RowVersion as an error and leaves it null, the action throws instead of returning the validation view.” Se agregó luego un seguimiento separado, sin reabrir esta review.
+
+### L34 — RED/GREEN del hardening RowVersion
+
+El seguimiento añadió pruebas para `RowVersion` null y de longitud 0/7 en Application y MVC. RED observado en job-26: 59 pruebas pasaron y 5 fallaron, incluyendo `ArgumentNullException` en servicio/repositorio y `NullReferenceException` en el controller, y el token de 7 bytes se aceptaba. Se agregó validación de 8 bytes antes de setear el valor original EF o guardar, y validación MVC null/longitud antes de continuar, con recarga de categorías en los casos inválidos. GREEN job-27: 64/64. Verificador source-only independiente no encontró blockers. job-28 pasó 64 xUnit, build de solución con 0 warnings/errores, 3 Python y `git diff --check`; el seguimiento quedó en `608afa4` y su review nativa está registrada en L35.
+
+### L35 — Review nativa del hardening RowVersion
+
+El commit `608afa4` recibió review nativa en risk, resilience y reliability. Tras autorización explícita del forecast de 3 ejecuciones, la captura cerró `approved` y `native-approved-acknowledgement-completed`, sin findings ni correcciones; autoridad consumida.
