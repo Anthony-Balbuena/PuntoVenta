@@ -1,0 +1,39 @@
+-- Plantilla consumida por scripts/bootstrap-database.sh.
+-- La contraseña se inserta en un archivo temporal local con permisos restringidos.
+IF DB_ID(N'PuntoVentaDb') IS NULL
+BEGIN
+    CREATE DATABASE [PuntoVentaDb];
+END;
+GO
+
+IF SUSER_ID(N'puntoventa_app') IS NULL
+BEGIN
+    DECLARE @createLogin nvarchar(max) =
+        N'CREATE LOGIN [puntoventa_app] WITH PASSWORD = N''__APP_PASSWORD__'', CHECK_POLICY = ON;';
+    EXEC sys.sp_executesql @createLogin;
+END
+ELSE
+BEGIN
+    DECLARE @alterLogin nvarchar(max) =
+        N'ALTER LOGIN [puntoventa_app] WITH PASSWORD = N''__APP_PASSWORD__'', CHECK_POLICY = ON;';
+    EXEC sys.sp_executesql @alterLogin;
+END;
+GO
+
+USE [PuntoVentaDb];
+GO
+
+IF DATABASE_PRINCIPAL_ID(N'puntoventa_app') IS NULL
+BEGIN
+    CREATE USER [puntoventa_app] FOR LOGIN [puntoventa_app];
+END;
+GO
+
+IF IS_ROLEMEMBER(N'db_datareader', N'puntoventa_app') <> 1
+    ALTER ROLE [db_datareader] ADD MEMBER [puntoventa_app];
+IF IS_ROLEMEMBER(N'db_datawriter', N'puntoventa_app') <> 1
+    ALTER ROLE [db_datawriter] ADD MEMBER [puntoventa_app];
+-- En esta base local, el usuario necesita DDL para aplicar migraciones EF Core.
+IF IS_ROLEMEMBER(N'db_ddladmin', N'puntoventa_app') <> 1
+    ALTER ROLE [db_ddladmin] ADD MEMBER [puntoventa_app];
+GO

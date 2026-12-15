@@ -1,0 +1,10 @@
+# Plantilla pública. Copia estas variables a un archivo .env local (ignorado por Git).
+# Revisa y acepta la EULA de Microsoft antes de cambiar ACCEPT_EULA a Y.
+ACCEPT_EULA=REVIEW_AND_SET_Y
+MSSQL_PID=Developer
+SQLSERVER_PORT=14333
+
+# Reemplaza ambos valores localmente; nunca publiques el .env resultante.
+# Usa el formato Aa1! seguido de 48 caracteres hexadecimales aleatorios.
+MSSQL_SA_PASSWORD=REPLACE_WITH_LOCAL_RANDOM_PASSWORD
+PUNTO_DB_PASSWORD=REPLACE_WITH_LOCAL_RANDOM_PASSWORD
