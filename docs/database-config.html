@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diseño propuesto de base de datos - PuntoVenta</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-right { content: "PuntoVenta · Diseño propuesto"; color: #64748b; font-size: 8pt; } }
+* { box-sizing: border-box; }
+body { font-family: "Liberation Sans", Arial, sans-serif; color: #172033; font-size: 10pt; line-height: 1.45; }
+h1 { font-size: 25pt; line-height: 1.12; margin: 0 0 10pt; color: #102a43; }
+h2 { font-size: 16pt; color: #145a86; border-bottom: 2px solid #d5e6f2; padding-bottom: 5pt; margin: 0 0 12pt; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; color: #145a86; }
+p { margin: 5pt 0 8pt; }
+.subtitle { font-size: 13pt; color: #526477; }
+.badge { display: inline-block; color: #854d0e; background: #fef3c7; border: 1px solid #f5d679; padding: 5pt 9pt; border-radius: 4pt; font-weight: bold; }
+.callout { background: #eff6ff; border-left: 4px solid #2583b8; padding: 9pt 11pt; margin: 12pt 0; }
+.warning { background: #fff7ed; border-left: 4px solid #ea8a24; padding: 9pt 11pt; margin: 12pt 0; }
+table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 8.6pt; }
+th { background: #e8f1f7; color: #163b54; text-align: left; }
+th, td { border: 1px solid #cbd5e1; padding: 5pt 6pt; vertical-align: top; }
+code, pre { font-family: "Liberation Mono", monospace; font-size: 8.5pt; }
+pre { white-space: pre-wrap; background: #f1f5f9; border: 1px solid #d8e0e8; padding: 9pt; }
+ul, ol { margin: 5pt 0 9pt; padding-left: 20pt; }
+li { margin: 3pt 0; }
+.page { page-break-before: always; }
+.small { font-size: 8.5pt; color: #526477; }
+.diagram { font-weight: bold; font-size: 11pt; text-align: center; background: #f8fafc; padding: 12pt 5pt; border: 1px solid #d8e0e8; }
+</style>
+</head>
+<body>
+<section>
+<p class="badge">DISEÑO APROBADO · Infraestructura en implementación</p>
+<h1>Base de datos<br>del sistema PuntoVenta</h1>
+<p class="subtitle">Tablas, entidades, relaciones y configuración segura de conexión</p>
+<p>Diseño basado en los requisitos del proyecto final ITLA y aprobado para implementar; la migración inicial se generó, pero no se aplicó a ninguna base de datos.</p>
+<div class="callout"><b>Decisión principal:</b> el catálogo de productos conserva un campo <code>Stock</code> para validar y descontar ventas, tal como exige el PDF. No se propone un módulo independiente de inventario.</div>
+<div class="warning"><b>Importante:</b> no se incluye ni se asume una instancia de SQL Server. La conexión se configurará localmente mediante .NET User Secrets; no guardar credenciales en Git.</div>
+<h3>Resumen de entidades</h3>
+<p><b>Categoria, Cliente, Producto, Venta, DetalleVenta y Factura.</b> Las entidades representan el dominio; las reglas de mapeo a SQL Server se configuran en Infrastructure.</p>
+</section>
+
+<section class="page">
+<h2>1. Tablas y columnas propuestas</h2>
+<p>Los nombres se presentan en singular, con clave primaria <code>Id</code>. En SQL Server se usarían <code>int</code>, <code>nvarchar</code>, <code>datetime2</code> y <code>decimal(18,2)</code>.</p>
+<table>
+<tr><th>Tabla</th><th>Columnas y tipos propuestos</th><th>Restricciones / propósito</th></tr>
+<tr><td><b>Categoria</b></td><td><code>Id int PK</code><br><code>Nombre nvarchar(100) NOT NULL</code><br><code>Descripcion nvarchar(250) NULL</code></td><td>Una categoría clasifica muchos productos. No eliminar si tiene productos.</td></tr>
+<tr><td><b>Cliente</b></td><td><code>Id int PK</code><br><code>Nombre nvarchar(150) NOT NULL</code><br><code>CedulaORnc nvarchar(20) NULL</code><br><code>Telefono nvarchar(20) NULL</code><br><code>Correo nvarchar(254) NULL</code></td><td>Un cliente puede tener muchas ventas. No eliminar si ya tiene ventas. Se proponen datos de contacto opcionales para permitir consumidor final.</td></tr>
+<tr><td><b>Producto</b></td><td><code>Id int PK</code><br><code>Nombre nvarchar(150) NOT NULL</code><br><code>Precio decimal(18,2) NOT NULL</code><br><code>Stock int NOT NULL</code><br><code>CategoriaId int FK NOT NULL</code></td><td>Precio y stock no negativos. No eliminar si aparece en detalles vendidos.</td></tr>
+<tr><td><b>Venta</b></td><td><code>Id int PK</code><br><code>Fecha datetime2 NOT NULL</code><br><code>ClienteId int FK NOT NULL</code><br><code>Total decimal(18,2) NOT NULL</code></td><td>El total es la suma calculada en el servidor de los subtotales de los detalles.</td></tr>
+<tr><td><b>DetalleVenta</b></td><td><code>Id int PK</code><br><code>VentaId int FK NOT NULL</code><br><code>ProductoId int FK NOT NULL</code><br><code>Cantidad int NOT NULL</code><br><code>PrecioUnitario decimal(18,2) NOT NULL</code><br><code>Subtotal decimal(18,2) NOT NULL</code></td><td>Cantidad mayor que cero. El precio unitario es una copia histórica del precio al confirmar la venta.</td></tr>
+<tr><td><b>Factura</b></td><td><code>Id int PK</code><br><code>Numero nvarchar(20) NOT NULL</code><br><code>Fecha datetime2 NOT NULL</code><br><code>VentaId int FK NOT NULL</code><br><code>Total decimal(18,2) NOT NULL</code></td><td>Índice único en <code>Numero</code> y en <code>VentaId</code>; garantiza número único y una factura por venta.</td></tr>
+</table>
+<p class="small">La nulabilidad de los datos de contacto del cliente es una decisión propuesta porque el PDF no especifica qué campos son obligatorios. Se debe confirmar antes de migrar.</p>
+</section>
+
+<section class="page">
+<h2>2. Relaciones y reglas de integridad</h2>
+<div class="diagram">Categoria 1 ── N Producto<br>Cliente 1 ── N Venta<br>Venta 1 ── N DetalleVenta<br>Producto 1 ── N DetalleVenta<br>Venta 1 ── 1 Factura</div>
+<h3>Claves foráneas</h3>
+<ul>
+<li><code>Producto.CategoriaId → Categoria.Id</code></li>
+<li><code>Venta.ClienteId → Cliente.Id</code></li>
+<li><code>DetalleVenta.VentaId → Venta.Id</code></li>
+<li><code>DetalleVenta.ProductoId → Producto.Id</code></li>
+<li><code>Factura.VentaId → Venta.Id</code> con índice único</li>
+</ul>
+<h3>Reglas recomendadas</h3>
+<ul>
+<li>Restringir el borrado de una categoría con productos, un cliente con ventas y un producto vendido. La aplicación mostrará mensajes entendibles; la FK protege además los datos en SQL Server.</li>
+<li>Restringir el borrado de ventas y facturas confirmadas. No habrá edición ni eliminación de ventas desde la aplicación.</li>
+<li>Validar <code>Stock &gt;= 0</code>, <code>Precio &gt;= 0</code>, <code>Cantidad &gt; 0</code> y montos no negativos. Revalidar stock en el servidor al confirmar.</li>
+<li>Calcular el precio real, subtotales y total desde el servidor; no confiar en importes enviados por el navegador.</li>
+<li>Crear venta, detalles, factura y descuento de stock dentro de una transacción. El número de factura debe ser único; no calcularlo con un <code>MAX + 1</code> desprotegido.</li>
+</ul>
+<div class="callout"><b>Precio histórico:</b> si un producto se vende a RD$250 y luego su precio cambia, la factura vieja debe seguir mostrando RD$250. Por eso <code>DetalleVenta.PrecioUnitario</code> guarda el precio aplicado en esa venta.</div>
+<p class="small">La anulación de venta es opcional en el PDF. Si se aprueba implementarla, se agregaría un estado de anulación y la devolución de stock de forma atómica; no se incluye en el esquema mínimo.</p>
+</section>
+
+<section class="page">
+<h2>3. Entidades y ubicación por capa</h2>
+<table>
+<tr><th>Proyecto / carpeta</th><th>Responsabilidad</th><th>Ejemplos</th></tr>
+<tr><td><code>PuntoVenta.Domain/Entities</code></td><td>Entidades del negocio sin depender de EF Core.</td><td><code>Categoria</code>, <code>Cliente</code>, <code>Producto</code>, <code>Venta</code>, <code>DetalleVenta</code>, <code>Factura</code></td></tr>
+<tr><td><code>PuntoVenta.Infrastructure/Data</code></td><td>Persistencia y mapeo a SQL Server.</td><td><code>AppDbContext</code>, configuraciones Fluent API, repositorios, migraciones</td></tr>
+<tr><td><code>PuntoVenta.Application</code></td><td>Casos de uso y reglas; coordina ventas sin conocer EF Core.</td><td><code>VentaService</code>, servicios de catálogo, modelos de entrada/salida</td></tr>
+<tr><td><code>PuntoVenta.Web/Models</code></td><td>Modelos de formulario/pantalla MVC (ViewModels); no son tablas.</td><td>Formulario para crear un producto o registrar venta</td></tr>
+<tr><td><code>PuntoVenta.Web/Program.cs</code></td><td>Arranque y registro de servicios; no contiene la lógica SQL de negocio.</td><td>Registro de <code>AddInfrastructure()</code></td></tr>
+</table>
+<div class="warning"><b>Corrección importante:</b> la configuración de tablas y relaciones no va en <code>Web/Models</code>. Las entidades viven en Domain y el mapeo de EF Core va en Infrastructure. La cadena de conexión es configuración de la aplicación, no una entidad.</div>
+<h3>Configuración segura de conexión</h3>
+<p>El proyecto usa .NET User Secrets en desarrollo y acepta <code>ConnectionStrings__DefaultConnection</code> como variable de entorno. El almacén está fuera del repositorio; nunca se configura un servidor predeterminado ni se usa <code>sa</code>.</p>
+<pre>dotnet user-secrets init --project PuntoVenta.Web
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
+  "&lt;connection-string-del-servidor-confirmado&gt;" --project PuntoVenta.Web</pre>
+<p class="small">Preferir autenticación integrada de Windows cuando esté disponible; si se usa autenticación SQL, utilizar un usuario dedicado con permisos limitados. No se proporcionó una instancia, por lo que no se aplicó la migración.</p>
+</section>
+
+<section class="page">
+<h2>4. Flujo de configuración y estado</h2>
+<ol>
+<li>Configurar User Secrets o la variable de entorno con la conexión al servidor que confirme el grupo.</li>
+<li>Restaurar paquetes y la herramienta EF: <code>dotnet tool restore</code> y <code>dotnet restore PuntoVenta.sln</code>.</li>
+<li>Generar la migración inicial con <code>dotnet ef migrations add InitialCreate --project PuntoVenta.Infrastructure --startup-project PuntoVenta.Web</code>.</li>
+<li>Revisar el SQL generado y validar el esquema, los índices, las restricciones y el seed.</li>
+<li>Aplicar la migración únicamente después de confirmar la instancia SQL Server.</li>
+</ol>
+<h3>Decisiones todavía pendientes</h3>
+<ul>
+<li>El grupo debe confirmar qué instancia SQL Server utilizará; el repositorio no inventa host, cuenta ni contraseña.</li>
+<li>Se necesitan los datos comerciales reales que el grupo decida mostrar en la factura.</li>
+<li>El extra de anulación y los reportes quedan fuera de esta fase.</li>
+</ul>
+<div class="callout"><b>Estado:</b> entidades, configuración EF, seed y migración inicial generados. Se verificó el script SQL sin conectarse a una base. No se ejecutó <code>dotnet ef database update</code>; eso espera la confirmación de la instancia.</div>
+</section>
+</body>
+</html>
