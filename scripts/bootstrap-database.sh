@@ -57,7 +57,7 @@ MSSQL_SA_PASSWORD="${config_values[1]}"
 PUNTO_DB_PASSWORD="${config_values[2]}"
 
 if [[ "$ACCEPT_EULA" != "Y" ]]; then
-  printf 'Antes de iniciar SQL Server, revisa la EULA y configura ACCEPT_EULA=Y en el archivo local.\n' >&2
+  printf 'Antes de iniciar SQL Server, revisa la EULA y configura ACCEPT_EULA=Y en .env.\n' >&2
   exit 1
 fi
 

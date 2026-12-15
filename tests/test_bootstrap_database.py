@@ -94,7 +94,7 @@ class BootstrapDatabaseTests(unittest.TestCase):
         self.assert_rejected_before_docker(
             result,
             docker_called,
-            b"Antes de iniciar SQL Server, revisa la EULA",
+            b"Antes de iniciar SQL Server, revisa la EULA y configura ACCEPT_EULA=Y en .env.\n",
         )
 
 
