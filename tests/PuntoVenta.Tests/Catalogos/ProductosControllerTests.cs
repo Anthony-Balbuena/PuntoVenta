@@ -128,6 +128,43 @@ public sealed class ProductosControllerTests
     }
 
     [Fact]
+    public async Task Edit_returns_validation_view_when_rowversion_binding_leaves_null()
+    {
+        var service = new FakeProductoService();
+        var controller = CreateController(service, new FakeCategoriaService());
+        controller.ModelState.AddModelError(nameof(ProductoFormModel.RowVersion), "El valor no es válido.");
+        var model = ValidModel();
+        model.Id = 5;
+        model.RowVersion = null!;
+
+        var result = await controller.Edit(5, model);
+
+        Assert.IsType<ViewResult>(result);
+        Assert.False(service.UpdateCalled);
+        Assert.Contains(controller.ModelState[nameof(ProductoFormModel.RowVersion)]!.Errors,
+            error => error.ErrorMessage == "No se recibió la versión original del producto; vuelva a cargarlo.");
+        AssertCategoryOptions(controller);
+    }
+
+    [Fact]
+    public async Task Edit_rejects_rowversion_with_wrong_length_without_updating()
+    {
+        var service = new FakeProductoService();
+        var controller = CreateController(service, new FakeCategoriaService());
+        var model = ValidModel();
+        model.Id = 5;
+        model.RowVersion = [1, 2, 3, 4, 5, 6, 7];
+
+        var result = await controller.Edit(5, model);
+
+        Assert.IsType<ViewResult>(result);
+        Assert.False(service.UpdateCalled);
+        Assert.Contains(controller.ModelState[nameof(ProductoFormModel.RowVersion)]!.Errors,
+            error => error.ErrorMessage == "No se recibió la versión original del producto; vuelva a cargarlo.");
+        AssertCategoryOptions(controller);
+    }
+
+    [Fact]
     public async Task Edit_handles_concurrency_conflict_and_repopulates_categories()
     {
         var service = new FakeProductoService { ThrowConcurrency = true };
@@ -167,7 +204,7 @@ public sealed class ProductosControllerTests
         Precio = 2.50m,
         Stock = 10,
         CategoriaId = 1,
-        RowVersion = [1, 2, 3]
+        RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
     };
 
     private static void AssertCategoryOptions(ProductosController controller)

@@ -73,7 +73,7 @@ public sealed class ProductoServiceTests
     [Fact]
     public async Task UpdateAsync_updates_tracked_product_and_sets_original_rowversion()
     {
-        byte[] originalRowVersion = [1, 2, 3];
+        byte[] originalRowVersion = [1, 2, 3, 4, 5, 6, 7, 8];
         var product = new Producto
         {
             Id = 7,
@@ -104,6 +104,56 @@ public sealed class ProductoServiceTests
         Assert.Equal(4, product.CategoriaId);
         Assert.Equal(originalRowVersion, repository.OriginalRowVersion);
         Assert.Equal(1, unitOfWork.SaveCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    public async Task UpdateAsync_rejects_rowversion_with_wrong_length_before_mutating(int rowVersionLength)
+    {
+        var product = new Producto { Id = 7, Nombre = "Nombre anterior", CategoriaId = 3 };
+        var repository = new FakeProductoRepository(product);
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new ProductoService(repository, unitOfWork);
+        var model = new ProductoFormModel
+        {
+            Id = 7,
+            Nombre = "Arroz",
+            Precio = 2.50m,
+            Stock = 10,
+            CategoriaId = 4,
+            RowVersion = new byte[rowVersionLength]
+        };
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateAsync(7, model));
+
+        Assert.Equal(nameof(model.RowVersion), exception.ParamName);
+        Assert.Equal("Nombre anterior", product.Nombre);
+        Assert.Null(repository.OriginalRowVersion);
+        Assert.Equal(0, unitOfWork.SaveCount);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_rejects_null_rowversion_before_mutating()
+    {
+        var product = new Producto { Id = 7, Nombre = "Nombre anterior", CategoriaId = 3 };
+        var repository = new FakeProductoRepository(product);
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new ProductoService(repository, unitOfWork);
+        var model = new ProductoFormModel
+        {
+            Id = 7,
+            Nombre = "Arroz",
+            CategoriaId = 4,
+            RowVersion = null!
+        };
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => service.UpdateAsync(7, model));
+
+        Assert.Equal(nameof(model.RowVersion), exception.ParamName);
+        Assert.Equal("Nombre anterior", product.Nombre);
+        Assert.Null(repository.OriginalRowVersion);
+        Assert.Equal(0, unitOfWork.SaveCount);
     }
 
     [Fact]

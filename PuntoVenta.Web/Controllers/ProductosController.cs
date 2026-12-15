@@ -79,7 +79,7 @@ public sealed class ProductosController(
             return BadRequest();
         }
 
-        if (model.RowVersion.Length == 0)
+        if (model.RowVersion is not { Length: 8 })
         {
             ModelState.AddModelError(
                 nameof(model.RowVersion),

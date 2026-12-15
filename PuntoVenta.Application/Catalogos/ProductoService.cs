@@ -53,6 +53,13 @@ public sealed class ProductoService(
             return false;
         }
 
+        if (model.RowVersion is not { Length: 8 })
+        {
+            throw new ArgumentException(
+                "The product RowVersion must contain exactly eight bytes.",
+                nameof(model.RowVersion));
+        }
+
         productoRepository.SetOriginalRowVersion(producto, model.RowVersion);
         producto.Nombre = model.Nombre;
         producto.Precio = model.Precio;
