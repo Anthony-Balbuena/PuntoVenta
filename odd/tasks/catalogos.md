@@ -14,7 +14,7 @@ Rama: `feature/catalogos`, creada desde `origin/main`; integración posterior me
 
 ## Tasks
 
-- T-CAT-001 — S1, S3–S7; route: inline; status: in_progress; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: pending.
+- T-CAT-001 — S1, S3–S7; route: inline; status: done; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: `6dc79ca feat(catalogs): add category management`.
 - T-CAT-002 — S1, S3–S7; route: inline; status: pending; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
 - T-CAT-003 — S1–S7; route: inline; status: pending; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
 
@@ -71,3 +71,7 @@ El PDF exige cuatro proyectos en la solución de producción. El proyecto xUnit 
 ### L13 — Verificación independiente source-only
 
 El verifier confirmó S1/S3 para Categorías; S2 y Clientes/Productos permanecen diferidos. Confirmó validaciones, guards, mensaje, DI scoped y arquitectura; `PuntoVenta.sln` lista exactamente los cuatro proyectos de producción y xUnit queda fuera. Consideró `lang="en"` no bloqueante según el texto literal del PDF. El verifier solo leyó fuentes; los 14 xUnit, build limpio, 3 Python y audit NuGet son evidencia observada por el padre, no ejecutada por el verifier.
+
+### L14 — Cierre de review nativa de T-CAT-001
+
+`gentle_review_run` sobre el commit `6dc79ca` cerró con `native-approved-acknowledgement-completed`; autoridad quemada. No se devolvieron findings ni correcciones. El forecast devuelto fue: tool `gentle_review_capture_group`; status `blocked`; outcome `reviewer-model-run-forecast`; `cost_forecast`: transport `pi_host_relay`, 3 model runs, lenses `review-risk`, `review-readability`, `review-reliability`; mutation false/none; blocker: category consent, scope review-step, actor user, automatic_retry false, next_step “Resolve the returned consent or model-run confirmation through the host using its current binding. This diagnostic grants no consent.” La salida final del lifecycle fue closed/approved/acknowledged.
