@@ -1,26 +1,63 @@
-# PuntoVenta
+# PuntoVenta ITLA
 
-Sistema de punto de venta académico desarrollado con ASP.NET Core MVC y .NET 10.
+Sistema académico de punto de venta desarrollado con ASP.NET Core MVC y .NET 10. La solución mantiene cuatro proyectos con arquitectura Onion.
 
 ## Estructura
 
 - `PuntoVenta.Domain`: entidades e interfaces del dominio.
-- `PuntoVenta.Application`: casos de uso, reglas y modelos de aplicación.
-- `PuntoVenta.Infrastructure`: persistencia, EF Core y adaptadores.
-- `PuntoVenta.Web`: aplicación MVC, controladores y vistas.
+- `PuntoVenta.Application`: contratos y reglas de aplicación.
+- `PuntoVenta.Infrastructure`: EF Core, SQL Server, repositorios y migraciones.
+- `PuntoVenta.Web`: aplicación MVC y composición de dependencias.
 
-La solución y las cuatro capas están creadas. La configuración de SQL Server, EF Core, migraciones y funciones del punto de venta se agregarán en las siguientes fases.
+Los controladores no acceden directamente a `AppDbContext`.
 
 ## Requisitos
 
-- .NET SDK 10
-- SQL Server (pendiente de configuración)
+- .NET SDK 10.
+- Docker Engine o Docker Desktop con Docker Compose v2 o posterior.
+- Bash, Git Bash o WSL para ejecutar `scripts/bootstrap-database.sh`.
 
-## Ejecutar
+## Preparar SQL Server local
 
-Una vez configurada la base de datos y completada la implementación:
+Cada integrante ejecuta estos pasos en su propia computadora. El equipo comparte `compose.yaml` y el esquema de la base, pero **cada computadora tiene su propio contenedor, volumen y datos**.
+
+1. Copia `local-config/sqlserver-variables.example` al archivo local `.env` en la raíz del repositorio. No subas `.env` a Git.
+2. Revisa la licencia de SQL Server Developer. Solo después de aceptarla, configura `ACCEPT_EULA=Y` en el archivo local.
+3. Reemplaza las contraseñas de ejemplo por valores locales fuertes. Para cada una, genera `Aa1!` seguido de 48 dígitos hexadecimales aleatorios, por ejemplo con `openssl rand -hex 24` y antepone `Aa1!` al resultado. Usa un valor para `MSSQL_SA_PASSWORD` y otro para `PUNTO_DB_PASSWORD`.
+4. Inicia el servicio y prepara la base y el usuario de desarrollo:
+
+   ```bash
+   docker compose up -d sqlserver
+   docker compose ps
+   bash scripts/bootstrap-database.sh
+   ```
+
+   El script crea `PuntoVentaDb` si no existe y configura `puntoventa_app`. `sa` se reserva para tareas administrativas de inicialización; no es el usuario de la aplicación.
+
+5. Guarda la conexión de la aplicación en User Secrets, sustituyendo `<PUNTO_DB_PASSWORD>` por el secreto local del paso 3:
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,14333;Database=PuntoVentaDb;User Id=puntoventa_app;Password=<PUNTO_DB_PASSWORD>;Encrypt=True;TrustServerCertificate=True" --project PuntoVenta.Web
+   ```
+
+6. Aplica el esquema inicial en **tu base local de Docker** y ejecuta la aplicación:
+
+   ```bash
+   dotnet ef database update --project PuntoVenta.Infrastructure --startup-project PuntoVenta.Web
+   dotnet run --project PuntoVenta.Web
+   ```
+
+`PuntoVenta.Infrastructure/Data/AppDbContextFactory.cs` lee ese mismo User Secrets store en Development. Las variables de entorno pueden sobrescribirlo en otros entornos.
+
+## Detener SQL Server y conservar los datos
 
 ```bash
-dotnet restore PuntoVenta.sln
-dotnet run --project PuntoVenta.Web
+docker compose down
 ```
+
+Ese comando detiene el contenedor y conserva el volumen. **No uses `docker compose down -v` para el trabajo normal**: elimina el volumen local y todos sus datos.
+
+## Documentación
+
+- [Infraestructura de base de datos y flujo de equipo](docs/database-infrastructure.md)
+- [Configuración local](local-config/README.md)

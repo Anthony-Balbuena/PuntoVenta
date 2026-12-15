@@ -1,22 +1,22 @@
-# PuntoVenta database infrastructure
+# Infraestructura de base de datos
 
-This note records the implemented Code First design for SQL Server. The initial migration is generated from the EF model but is **not applied** until the group confirms its SQL Server instance. No connection string or credential is committed.
+Este documento describe la persistencia Code First y el entorno local compartido por el equipo. La migración inicial `InitialCreate` está generada; solo debe aplicarse a la instancia Docker local que cada integrante configure y valide.
 
-## Architecture
+## Arquitectura
 
 ```text
-PuntoVenta.Domain (entities + repository contracts)
+PuntoVenta.Domain (entidades + contratos de repositorio)
                  ↑
-PuntoVenta.Application (transaction and invoice-number abstractions)
+PuntoVenta.Application (transacciones y generación de números de factura)
                  ↑
-PuntoVenta.Infrastructure (EF Core, SQL Server, repositories, migration)
+PuntoVenta.Infrastructure (EF Core, SQL Server, repositorios y migraciones)
                  ↑
-PuntoVenta.Web (Program.cs composition root)
+PuntoVenta.Web (composition root en Program.cs)
 ```
 
-Project references stay Onion: Domain has none; Application references Domain; Infrastructure references Domain and Application; Web references Application and Infrastructure only for DI registration. Controllers do not use `AppDbContext`.
+Se conservan los cuatro proyectos y las referencias Onion aprobadas: Domain no depende de otros proyectos; Application referencia Domain; Infrastructure referencia Domain y Application; Web referencia Application e Infrastructure para registrar servicios. Los controladores no usan `AppDbContext`.
 
-## Entity relationship diagram
+## Relaciones y restricciones
 
 ```text
 Categoria 1 ── N Producto
@@ -26,83 +26,104 @@ Producto  1 ── N DetalleVenta
 Venta     1 ── 1 Factura
 ```
 
-## Tables and integrity
-
-| Table | Key / foreign keys | Important columns and constraints |
+| Tabla | Claves y relaciones | Restricciones importantes |
 |---|---|---|
-| Categoria | `Id int IDENTITY` | `Nombre nvarchar(100) NOT NULL`; optional `Descripcion nvarchar(250)`; delete restricted when products exist. |
-| Cliente | `Id int IDENTITY` | `Nombre nvarchar(150) NOT NULL`; optional `CedulaORnc`, `Telefono`, `Correo`; delete restricted when sales exist. |
-| Producto | `Id int IDENTITY`; required `CategoriaId` | `Precio decimal(18,2)`, `Stock int`, SQL Server `RowVersion`; checks price and stock are nonnegative; delete restricted when referenced by sales. |
-| Venta | `Id int IDENTITY`; required `ClienteId` | `Fecha datetime2`; `Total decimal(18,2) >= 0`; related details and one invoice; deletes restricted. |
-| DetalleVenta | `Id int IDENTITY`; required `VentaId`, `ProductoId` | `Cantidad int > 0`; historical `PrecioUnitario decimal(18,2) >= 0`; `Subtotal decimal(18,2) >= 0`; unique `(VentaId, ProductoId)`. |
-| Factura | `Id int IDENTITY`; required `VentaId` | unique `Numero`; unique `VentaId`; `Fecha datetime2`; `Total decimal(18,2) >= 0`. |
+| `Categoria` | `Id int IDENTITY` | Nombre obligatorio; descripción opcional; no se elimina si tiene productos. |
+| `Cliente` | `Id int IDENTITY` | Nombre obligatorio; datos de contacto opcionales; no se elimina si tiene ventas. |
+| `Producto` | `Id int IDENTITY`, `CategoriaId` | Precio y stock no negativos; `RowVersion` para concurrencia; eliminación restrictiva si aparece en ventas. |
+| `Venta` | `Id int IDENTITY`, `ClienteId` | Total no negativo; contiene detalles; eliminación restrictiva. |
+| `DetalleVenta` | `VentaId`, `ProductoId` | Cantidad positiva, precio y subtotal no negativos; producto único por venta. |
+| `Factura` | `Id int IDENTITY`, `VentaId` | Número y venta únicos; total no negativo. |
 
-Application must group repeated product lines before persistence and validate accumulated quantities against current stock. This is product availability on the catalog, not a separate inventory module.
+La aplicación debe agrupar líneas repetidas del mismo producto y validar el stock acumulado antes de guardar una venta.
 
-## Concurrency, transactions, and invoice numbers
+## Transacciones, concurrencia y facturas
 
-`Producto.RowVersion` enables optimistic concurrency. SQL Server changes the token on updates; if two users read the same product and one changes stock first, the other save raises an EF concurrency exception. Infrastructure translates it to `ConflictoConcurrenciaException`; the application must ask the user to reload/revalidate rather than overwrite stock. CHECK constraints also reject negative stock.
+`Producto.RowVersion` habilita concurrencia optimista. Si otro proceso modifica el producto después de una lectura, Infrastructure traduce el error de EF a `ConflictoConcurrenciaException`; la aplicación debe recargar y validar, no sobrescribir el stock.
 
-`IUnitOfWork` and `IAppTransaction` in Application expose begin/save/commit/rollback without EF types. Infrastructure implements them using one EF transaction. Disposing an uncommitted transaction rolls it back. A future sale service must add the sale, details, stock changes and invoice inside that same transaction and commit only after all succeed.
+`IUnitOfWork` e `IAppTransaction` abstraen guardar, iniciar, confirmar y revertir transacciones sin tipos de EF en Application. Una transacción no confirmada se revierte al disponerla.
 
-Invoice numbers use SQL Server sequence `dbo.FacturaNumeroSeq`, formatted `FAC-{number:D6}`, plus a unique database index. SQL Server sequences are concurrency-safe but not transactional; failed operations can consume a value and leave a gap. The ITLA brief requests a correlativo but does not explicitly forbid gaps; strict no-gap numbering would require a separately approved serialized counter design.
+La secuencia SQL Server `dbo.FacturaNumeroSeq` produce números `FAC-000001` y el índice único evita duplicados. Las secuencias no son transaccionales: una operación fallida puede dejar un salto en la numeración.
 
-## Local connection configuration
+## Docker para el equipo
 
-.NET User Secrets is the primary local development store. `WebApplication.CreateBuilder` loads it in Development because `PuntoVenta.Web` has a `UserSecretsId`. Environment variables can override it in other environments. Do not add real connection data to `appsettings.json` or commit secrets.
+El archivo único `compose.yaml` define SQL Server 2022 Developer, el puerto local `127.0.0.1:14333` y un volumen nombrado. No publica el servidor a la red. El ejemplo de variables está en `local-config/sqlserver-variables.example`; cada integrante lo copia manualmente al `.env` local y coloca valores propios. `.env` está excluido por `.gitignore` y no se debe compartir.
 
-Initialize once and set a connection string only after confirming the server/account with the group:
+El grupo comparte la configuración, el script de bootstrap, las migraciones y los datos ficticios del seed. **No comparte el volumen ni los registros**: cada integrante tiene una base local. El tag `2022-latest` mantiene la familia SQL Server 2022; el equipo debe coordinar cuándo actualizar la imagen.
+
+Antes de iniciar el contenedor, cada integrante debe revisar la licencia de SQL Server Developer y aceptar sus términos en su entorno local. Solo entonces configura `ACCEPT_EULA=Y`. `MSSQL_PID=Developer` es para desarrollo/pruebas, no para producción.
+
+### Preparación y arranque
+
+1. Copiar la plantilla de variables a `.env` en la raíz.
+2. Revisar/aceptar la licencia y configurar `ACCEPT_EULA=Y`.
+3. Generar contraseñas locales distintas para `MSSQL_SA_PASSWORD` y `PUNTO_DB_PASSWORD`. El bootstrap espera `Aa1!` seguido de 48 caracteres hexadecimales; en Bash se puede generar con `openssl rand -hex 24` y antepone `Aa1!` al resultado.
+4. Iniciar y revisar el servicio:
+
+   ```bash
+   docker compose up -d sqlserver
+   docker compose ps
+   docker compose logs --tail=50 sqlserver
+   ```
+
+5. Crear `PuntoVentaDb` y el usuario de desarrollo:
+
+   ```bash
+   bash scripts/bootstrap-database.sh
+   ```
+
+   El script crea la base solo si no existe. `puntoventa_app` queda limitado a esa base local con lectura/escritura y permisos DDL para migraciones de desarrollo. `sa` se usa solo para bootstrap y no es la identidad de la aplicación.
+
+6. Configurar User Secrets del proyecto Web con el valor de `PUNTO_DB_PASSWORD`:
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,14333;Database=PuntoVentaDb;User Id=puntoventa_app;Password=<PUNTO_DB_PASSWORD>;Encrypt=True;TrustServerCertificate=True" --project PuntoVenta.Web
+   ```
+
+   Reemplaza el marcador en tu terminal; no pegues la contraseña en documentación o chat.
+
+7. Aplicar la migración inicial a tu base local:
+
+   ```bash
+   dotnet ef database update --project PuntoVenta.Infrastructure --startup-project PuntoVenta.Web
+   ```
+
+La aplicación lee User Secrets en Development. `AppDbContextFactory` comparte el `UserSecretsId` de Web para que los comandos de EF usen el mismo secreto; `ConnectionStrings__DefaultConnection` del entorno tiene prioridad. Sin ninguna configuración, operaciones de modelo EF siguen sin abrir una conexión.
+
+### Detener el servicio
 
 ```bash
-dotnet user-secrets init --project PuntoVenta.Web
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<confirmed-connection-string>" --project PuntoVenta.Web
+docker compose down
 ```
 
-For other environments, provide `ConnectionStrings__DefaultConnection` via the environment's secret manager. No SQL Server host or password is assumed in the code.
+El volumen se conserva. **No uses `docker compose down -v` sin querer eliminar la base local**; ese comando borra los datos persistidos.
 
-- **Windows integrated authentication:** prefer `Integrated Security=True` when the app and SQL Server run in a supported Windows environment and the Windows identity has least-privilege database grants.
-- **SQL authentication:** use a dedicated non-`sa` account with only the required application/migration permissions; supply its password via User Secrets or the environment secret store.
+## Configuración por entorno y seguridad
 
-## EF Core commands
+- Desarrollo local: .NET User Secrets para `ConnectionStrings:DefaultConnection`; variables de entorno para Compose.
+- Otros entornos: `ConnectionStrings__DefaultConnection` mediante el gestor de secretos del entorno.
+- `sa`: solo inicialización/administración local; no se usa como usuario de la aplicación.
+- `puntoventa_app`: lectura/escritura y DDL solo en la base local para permitir migraciones. En producción conviene separar el usuario de runtime del migrador.
+- No guardar cadenas reales en `appsettings.json`, `.env.example`, documentación ni Git.
 
-The repository pins `dotnet-ef` and EF Core packages to 10.0.14. Restore tools and packages, then generate the migration (this does not apply it):
+## Generar y verificar migraciones
+
+La herramienta EF está fijada en 10.0.14. Generar una migración no la aplica:
 
 ```bash
 dotnet tool restore
 dotnet restore PuntoVenta.sln
-dotnet ef migrations add InitialCreate \
-  --project PuntoVenta.Infrastructure \
-  --startup-project PuntoVenta.Web \
-  --output-dir Data/Migrations
+dotnet ef migrations add NombreMigracion --project PuntoVenta.Infrastructure --startup-project PuntoVenta.Web --output-dir Data/Migrations
 ```
 
-The design-time factory uses the SQL Server provider without a server/connection string, so model migration generation does not contact a database. **Do not run this until the group confirms its actual server:**
+Para comprobar que el modelo no requiere una nueva migración:
 
 ```bash
-dotnet ef database update \
-  --project PuntoVenta.Infrastructure \
-  --startup-project PuntoVenta.Web
+dotnet ef migrations has-pending-model-changes --project PuntoVenta.Infrastructure --startup-project PuntoVenta.Web
 ```
 
-That command applies schema changes to the configured database. No update was run as part of this phase.
+`InitialCreate` contiene datos ficticios deterministas mediante `HasData`. La tabla de historial de EF evita insertar el seed de nuevo cuando esa migración ya fue aplicada.
 
-## Security and verification notes
+## Estado y límites
 
-- `.gitignore` excludes local settings, environment secrets, private keys/certificates and database backups; `bin`/`obj` remain ignored by the .NET template rules.
-- `Microsoft.Data.SqlClient` is pinned to 6.1.8; the restore resolved `System.Security.Cryptography.Pkcs` 9.0.21. `dotnet list package --vulnerable --include-transitive` reported no vulnerable packages for Infrastructure or Web.
-- `HasData` uses deterministic IDs and fictional records. EF emits those values in the migration; EF's migration history prevents applying that migration twice and duplicating its seed rows.
-- Migration generation/build can verify the EF model without a SQL Server instance. Live schema application and integration/concurrent-sale tests remain pending instance confirmation and a future sale implementation.
-
-## Ticket status
-
-| Ticket | Current evidence |
-|---|---|
-| T-DB-001 | Verified: all four projects built successfully after adding entities/contracts. |
-| T-DB-002 | Verified: build succeeded; 6 Scoped registrations, 7 check constraints, 3 unique-index declarations; controllers have no DbContext reference; Domain has no EF reference. |
-| T-DB-003 | Verified: User Secrets ID, fixed fictional seed and `InitialCreate` generated; idempotent SQL saved at `docs/database-initial-create.sql` and inspected; `has-pending-model-changes` reports no differences; full build passed with 0 warnings/errors; package audits found no vulnerable packages for Infrastructure/Web; PDF/doc checks passed. No database migration applied because the instance is unconfirmed. |
-
-## Suggested commits
-
-- `feat(domain): add POS entities and persistence contracts`
-- `feat(infrastructure): configure SQL Server persistence`
-- `feat(database): add seed and initial migration`
+Las entidades, relaciones, restricciones, seed y migración inicial están implementados. La configuración Compose y el bootstrap local están en el repositorio. Aplicar `InitialCreate` crea el esquema únicamente en el SQL Server Docker local seleccionado. Las pruebas de venta/concurrencia requieren un servicio de ventas futuro y no forman parte de esta fase.
