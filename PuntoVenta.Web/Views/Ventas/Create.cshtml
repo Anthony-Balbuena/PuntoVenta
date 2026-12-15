@@ -1,0 +1,139 @@
+@using System.Globalization
+@using PuntoVenta.Application.Catalogos
+@model PuntoVenta.Application.Ventas.VentaFormModel
+
+@{
+    ViewData["Title"] = "Registrar venta";
+    var products = ViewData["Productos"] as IReadOnlyList<ProductoFormModel> ?? Array.Empty<ProductoFormModel>();
+}
+
+<h1>Registrar venta</h1>
+<p class="text-muted">Los subtotales y el total son una vista previa. Application vuelve a validar stock y precios al confirmar.</p>
+
+@if (products.Count == 0)
+{
+    <div class="alert alert-warning" role="alert">No hay productos disponibles para vender.</div>
+}
+
+<form id="form-venta" asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-4">
+        <label asp-for="ClienteId" class="form-label">Cliente</label>
+        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+            <option value="">Seleccione un cliente</option>
+        </select>
+        <span asp-validation-for="ClienteId" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h5 mb-0">Productos</h2>
+        <button type="button" id="agregar-linea" class="btn btn-outline-primary" disabled="@(products.Count == 0)">
+            Agregar producto
+        </button>
+    </div>
+
+    <div id="lineas-venta">
+        @for (var i = 0; i < (Model.Detalles?.Count ?? 0); i++)
+        {
+            <div class="sale-line border rounded p-3 mb-3">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label asp-for="Detalles[i].ProductoId" class="form-label">Producto</label>
+                        <select asp-for="Detalles[i].ProductoId" class="form-select product-select">
+                            <option value="">Seleccione un producto</option>
+                            @foreach (var product in products)
+                            {
+                                <option value="@product.Id"
+                                        data-price="@product.Precio.ToString(CultureInfo.InvariantCulture)"
+                                        data-stock="@product.Stock">
+                                    @product.Nombre — stock: @product.Stock
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="Detalles[i].ProductoId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Detalles[i].Cantidad" class="form-label">Cantidad</label>
+                        <input asp-for="Detalles[i].Cantidad" type="number" min="1" step="1" class="form-control quantity-input" />
+                        <span asp-validation-for="Detalles[i].Cantidad" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="form-label d-block">Subtotal</span>
+                        <output class="line-subtotal" aria-live="polite">0,00</output>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-outline-danger remove-line" aria-label="Quitar producto">Quitar</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <template id="plantilla-linea">
+        <div class="sale-line border rounded p-3 mb-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label" for="Detalles___index_____ProductoId">Producto</label>
+                    <select name="Detalles[__index__].ProductoId"
+                            id="Detalles___index_____ProductoId"
+                            class="form-select product-select"
+                            data-val="true"
+                            data-val-range="Seleccione un producto válido."
+                            data-val-range-min="1"
+                            data-val-range-max="2147483647">
+                        <option value="">Seleccione un producto</option>
+                        @foreach (var product in products)
+                        {
+                            <option value="@product.Id"
+                                    data-price="@product.Precio.ToString(CultureInfo.InvariantCulture)"
+                                    data-stock="@product.Stock">
+                                @product.Nombre — stock: @product.Stock
+                            </option>
+                        }
+                    </select>
+                    <span class="text-danger field-validation-valid"
+                          data-valmsg-for="Detalles[__index__].ProductoId"
+                          data-valmsg-replace="true"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="Detalles___index_____Cantidad">Cantidad</label>
+                    <input name="Detalles[__index__].Cantidad"
+                           id="Detalles___index_____Cantidad"
+                           type="number"
+                           min="1"
+                           step="1"
+                           value="1"
+                           class="form-control quantity-input"
+                           data-val="true"
+                           data-val-range="La cantidad debe ser mayor que cero."
+                           data-val-range-min="1"
+                           data-val-range-max="2147483647" />
+                    <span class="text-danger field-validation-valid"
+                          data-valmsg-for="Detalles[__index__].Cantidad"
+                          data-valmsg-replace="true"></span>
+                </div>
+                <div class="col-md-2">
+                    <span class="form-label d-block">Subtotal</span>
+                    <output class="line-subtotal" aria-live="polite">0,00</output>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-outline-danger remove-line" aria-label="Quitar producto">Quitar</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <div class="d-flex justify-content-end align-items-center gap-3 border-top pt-3 mb-4">
+        <strong>Total preliminar</strong>
+        <output id="total-venta" aria-live="polite">0,00</output>
+    </div>
+
+    <button type="submit" class="btn btn-primary" disabled="@(products.Count == 0)">Confirmar venta</button>
+    <a asp-controller="Productos" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/ventas.js" asp-append-version="true"></script>
+}
