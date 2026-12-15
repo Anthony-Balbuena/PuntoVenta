@@ -15,10 +15,10 @@ Branch: `feature/ventas`, based on `feature/catalogos`; do not push or merge wit
 - T-SALES-001 — S1–S2; route: inline; status: pending database-level concurrency proof; Application use case, server-side validation, computed totals, stock concurrency handling, invoice number and transaction that saves the confirmed sale and deducts stock; service tests; `Risk: item 1 (sale/invoice/stock persistence), item 4 (concurrent stock updates)`; commit: `07f8a89fe550495e9975372ed9d062581640fd4d`.
 - T-SALES-002 — S1; route: inline; status: pending browser-flow proof; MVC sale-entry form for client and multiple product/quantity rows, client/server validation, accessible navigation, controller tests; `Risk: item 1 (persisted sale flow), item 3 (shared navigation/routes)`; commit: `422edfd`.
 - T-SALES-003 — S3; route: inline; status: done; sales list/detail and printable persisted invoice, repository read queries and Web tests; `Risk: none (additive read-only queries and routes; no existing contract changed)`; commit: `a50a884`.
-- T-SALES-004 — S1–S4; route: inline; status: pending; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
+- T-SALES-004 — S1–S4; route: inline; status: in progress; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
 - T-SALES-005 — S2; route: inline when a safe isolated SQL Server test environment is available; status: blocked waiting for that environment; verify real concurrent stock updates and database rollback; `Risk: item 1 (persisted stock/sale consistency), item 4 (concurrency)`; commit: pending.
 - T-SALES-006 — S1, S3; route: inline when a browser test environment is available; status: blocked waiting for browser-flow verification; exercise form add/remove/reindex, validation state and live totals, plus invoice print preview; `Risk: item 6 (no automated test currently catches browser regressions)`; commit: pending.
-- T-SALES-007 — S5; route: inline; status: in progress; push local `feature/ventas` to `origin` and set upstream; no PR/merge; `Risk: item 5 (publishing a branch)`; commit: pending push evidence.
+- T-SALES-007 — S5; route: inline; status: done; pushed local `feature/ventas` to `origin` and set upstream; no PR/merge; `Risk: item 5 (publishing a branch)`; pushed tip: `5e363034f192fb3f7e78f5aa7550a394fde95a91`.
 
 ## Log
 
@@ -61,3 +61,7 @@ The accessible code walkthrough is pending delivery with the final handoff. T-SA
 ### L10 — User authorization to push
 
 The user explicitly said “pushea la de venta” after confirming `feature/ventas` is the Sales branch. The branch is four commits ahead of `origin/feature/catalogos`; `origin/feature/ventas` did not exist, and the only untracked paths are excluded `.directory` and `PuntoVenta.zip`. Native assess of the committed range reported medium risk and `reviewDue: false` (`under_budget`). This authorizes pushing `feature/ventas` only; no PR or merge was requested.
+
+### L11 — Push verification and plan audit
+
+`git push --set-upstream origin feature/ventas` succeeded. `git rev-parse HEAD` and `git ls-remote origin refs/heads/feature/ventas` both returned `5e363034f192fb3f7e78f5aa7550a394fde95a91`; the local branch tracks `origin/feature/ventas`. The current plan keeps T-SALES-001/002 pending their unverified SQL Server/browser proof, T-SALES-003 done based on tests/build, T-SALES-004 in progress, and T-SALES-005/006 blocked. `.directory` and `PuntoVenta.zip` remain untracked and were not pushed.
