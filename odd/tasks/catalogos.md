@@ -15,7 +15,7 @@ Rama: `feature/catalogos`, creada desde `origin/main`; integración posterior me
 ## Tasks
 
 - T-CAT-001 — S1, S3–S7; route: inline; status: done; categorías: listado, detalle, creación, edición y eliminación protegida cuando tengan productos, con validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida), item 5 (nueva dependencia de pruebas xUnit)`; commit: `6dc79ca feat(catalogs): add category management`.
-- T-CAT-002 — S1, S3–S7; route: inline; status: in_progress; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence `bbb4d65`; Web `8ffa6c8`; test-hardening follow-up (34 xUnit passing), commit pending.
+- T-CAT-002 — S1, S3–S7; route: inline; status: done; branch: `feature/catalogos`; clientes: CRUD completo, bloqueo de eliminación si participa en ventas, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos), item 3 (navegación compartida)`; commits: Application/persistence `bbb4d65`; Web `8ffa6c8`; test hardening `9ee13ca`.
 - T-CAT-003 — S1–S7; route: inline; status: pending; productos: CRUD completo, búsqueda por nombre, categoría visible y desplegable, bloqueo de eliminación si aparece en una venta, validación en español, pruebas y documentación pertinente; `Risk: item 1 (edición/eliminación de datos persistidos)`; commit: pending.
 
 ## Log
@@ -119,3 +119,7 @@ Forecast: tool `gentle_review_capture_group`; status `blocked`; outcome `reviewe
 ### L24 — GREEN del refuerzo de pruebas
 
 Las pruebas ahora verifican que Details reenvíe el ID solicitado y que Edit devuelva NotFound si el servicio informa que el cliente ya no existe. `dotnet test tests/PuntoVenta.Tests/PuntoVenta.Tests.csproj --no-restore --nologo` pasó con 34 pruebas; no hubo cambios de producción. La review aprobada de `8ffa6c8` permanece cerrada; este refuerzo se registra como un nuevo cambio de tests.
+
+### L25 — Cierre de T-CAT-002
+
+El refuerzo de pruebas quedó en `9ee13ca`. `gentle_review assess` del commit lo clasificó `medium`, con `reviewDue: false` (`under_budget`); no corresponde iniciar otra review nativa. Verificación completa de T2: 34 xUnit, build de producción con 0 warnings/errores, 3 Python, diff check limpio, verificación source-only independiente positiva y las dos slices de código aprobadas/acknowledged por review nativa.
