@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PuntoVenta.Application.Abstractions;
 using PuntoVenta.Application.Catalogos;
+using PuntoVenta.Application.Ventas;
 using PuntoVenta.Domain.Repositories;
 using PuntoVenta.Infrastructure.Data;
 using PuntoVenta.Infrastructure.Persistence;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaService, CategoriaService>();
         services.AddScoped<IClienteService, ClienteService>();
         services.AddScoped<IProductoService, ProductoService>();
+        services.AddScoped<IVentaService, VentaService>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IProductoRepository, ProductoRepository>();
         services.AddScoped<IVentaRepository, VentaRepository>();
