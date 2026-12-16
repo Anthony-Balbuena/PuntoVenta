@@ -14,10 +14,10 @@ El alcance produce una presentación editable de PowerPoint y su versión PDF; n
 - **T1 — Evidencia del proyecto; S1–S3; route: inline; commit: e9febff.** Reunir y verificar datos de arquitectura, modelos, flujos, persistencia, interfaz, configuración y pruebas; no leer secretos ni usar datos privados.
 - **T2 — Presentación y PDF detallados; S1–S3; route: inline; commit: e9febff.** Crear el PowerPoint editable y el PDF español con explicación progresiva, diagramas legibles y contenido parte por parte, sustentado en el código vigente.
 - **T3 — Verificar entregables; S1–S3; route: inline; commit: e9febff.** Confirmar exportación, lectura visual/estructural, coherencia de afirmaciones y ausencia de secretos; dejar rutas de los archivos al usuario.
-- **T4 — Fragmentos de código y captura segura; S4; route: bounded explore; commit: pending.** Identificar excerpts verificables y una ruta segura para capturar la app sin exponer datos existentes.
-- **T5 — Demo aislada y capturas; S4; route: inline; commit: pending.** Ejecutar la aplicación con datos sintéticos aislados y capturar pantallas útiles.
-- **T6 — Actualizar presentación y PDF; S4; route: inline; commit: pending.** Insertar fragmentos de código explicados y capturas legibles en ambos entregables.
-- **T7 — Verificación final; S4; route: inline; commit: pending.** Comprobar fidelidad del código, legibilidad visual, exportación y ausencia de secretos/datos privados.
+- **T4 — Fragmentos de código y captura segura; S4; route: bounded explore; commit: 47e12f9.** Identificar excerpts verificables y una ruta segura para capturar la app sin exponer datos existentes.
+- **T5 — Demo aislada y capturas; S4; route: inline; commit: 47e12f9.** Ejecutar la aplicación con datos sintéticos aislados y capturar pantallas útiles.
+- **T6 — Actualizar presentación y PDF; S4; route: inline; commit: 47e12f9.** Insertar fragmentos de código explicados y capturas legibles en ambos entregables.
+- **T7 — Verificación final; S4; route: inline; commit: 47e12f9.** Comprobar fidelidad del código, legibilidad visual, exportación y ausencia de secretos/datos privados.
 
 ## Log
 
@@ -65,4 +65,8 @@ Recaptured and visually checked four viewport crops: product catalog (1440×400)
 
 ### L11 — T6 complete; T7 started
 
-Added five source-linked code-example slides and four screenshots to the editable PPTX and PDF. Both files now have 35 slides/pages. Rendered slides 25–33 after correcting bullet paragraph breaks and the invoice crop; all nine are legible and show the intended source/UI. Final repository and artifact verification remains in T7. No new revision has been committed or pushed yet.
+Added five source-linked code-example slides and four screenshots to the editable PPTX and PDF. Both files now have 35 slides/pages. Rendered slides 25–33 after correcting bullet paragraph breaks and the invoice crop; all nine are legible and show the intended source/UI. The updated artifacts are in local commit `47e12f9`; this revision has not been pushed.
+
+### L12 — T7 final verification
+
+Confirmed PPTX archive integrity, 35 slides, four embedded PNG captures, and a 35-page PDF. Extracted text contains the five intended code examples and synthetic invoice workflow; tested secret-like patterns and literal escaped-newline artifacts are absent. Rendered slides 25–33 after fixes and reviewed all nine for legibility. `git diff --check` passed; native assessment returned medium risk with `reviewDue: false`. Commit `47e12f9` contains the updated deliverables. No push or PR was requested.
