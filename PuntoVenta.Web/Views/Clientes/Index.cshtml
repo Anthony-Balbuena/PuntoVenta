@@ -1,0 +1,48 @@
+@model IReadOnlyList<PuntoVenta.Application.Catalogos.ClienteFormModel>
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<h1>Clientes</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nuevo cliente</a>
+</p>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Cédula o RNC</th>
+            <th>Teléfono</th>
+            <th>Correo electrónico</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var cliente in Model)
+    {
+        <tr>
+            <td>@cliente.Nombre</td>
+            <td>@cliente.CedulaORnc</td>
+            <td>@cliente.Telefono</td>
+            <td>@cliente.Correo</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@cliente.Id">Detalles</a> |
+                <a asp-action="Edit" asp-route-id="@cliente.Id">Editar</a> |
+                <a asp-action="Delete" asp-route-id="@cliente.Id">Eliminar</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

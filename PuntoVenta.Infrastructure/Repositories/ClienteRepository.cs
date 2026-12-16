@@ -7,6 +7,12 @@ namespace PuntoVenta.Infrastructure.Repositories;
 
 public sealed class ClienteRepository(AppDbContext context) : IClienteRepository
 {
+    public async Task<IReadOnlyList<Cliente>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await context.Clientes
+            .AsNoTracking()
+            .OrderBy(cliente => cliente.Nombre)
+            .ToListAsync(cancellationToken);
+
     public Task<Cliente?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
         context.Clientes.FirstOrDefaultAsync(cliente => cliente.Id == id, cancellationToken);
 

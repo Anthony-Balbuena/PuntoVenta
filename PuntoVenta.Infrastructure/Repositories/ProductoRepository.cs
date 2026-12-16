@@ -7,25 +7,45 @@ namespace PuntoVenta.Infrastructure.Repositories;
 
 public sealed class ProductoRepository(AppDbContext context) : IProductoRepository
 {
-    public Task<Producto?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
-        context.Productos.FirstOrDefaultAsync(producto => producto.Id == id, cancellationToken);
-
-    public async Task<IReadOnlyList<Producto>> GetByIdsAsync(
-        IReadOnlyCollection<int> ids,
+    public async Task<IReadOnlyList<Producto>> GetAllAsync(
+        string? searchTerm,
         CancellationToken cancellationToken = default)
     {
-        if (ids.Count == 0)
+        IQueryable<Producto> query = context.Productos
+            .AsNoTracking()
+            .Include(producto => producto.Categoria);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            return Array.Empty<Producto>();
+            query = query.Where(producto => producto.Nombre.Contains(searchTerm));
         }
 
-        return await context.Productos
-            .Where(producto => ids.Contains(producto.Id))
+        return await query
+            .OrderBy(producto => producto.Nombre)
             .ToListAsync(cancellationToken);
     }
 
+    public Task<Producto?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        context.Productos
+            .Include(producto => producto.Categoria)
+            .FirstOrDefaultAsync(producto => producto.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Producto>> GetByIdsAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken = default) =>
+        await context.Productos
+            .Where(producto => ids.Contains(producto.Id))
+            .ToListAsync(cancellationToken);
+
     public Task<bool> HasSalesAsync(int productoId, CancellationToken cancellationToken = default) =>
-        context.DetallesVenta.AnyAsync(detalle => detalle.ProductoId == productoId, cancellationToken);
+        context.Productos.AnyAsync(
+            producto => producto.Id == productoId && producto.DetallesVenta.Any(),
+            cancellationToken);
+
+    public void SetOriginalRowVersion(Producto producto, byte[] originalRowVersion) =>
+        context.Entry(producto)
+            .Property(entity => entity.RowVersion)
+            .OriginalValue = originalRowVersion.ToArray();
 
     public async Task AddAsync(Producto producto, CancellationToken cancellationToken = default) =>
         await context.Productos.AddAsync(producto, cancellationToken);

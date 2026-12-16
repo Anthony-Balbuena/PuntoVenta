@@ -1,0 +1,13 @@
+@model PuntoVenta.Application.Catalogos.CategoriaFormModel
+@{
+    ViewData["Title"] = "Eliminar categoría";
+}
+
+<h1>Eliminar categoría</h1>
+<p>¿Querés eliminar la categoría <strong>@Model.Nombre</strong>?</p>
+<p>Las categorías con productos asociados no se pueden eliminar.</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input asp-for="Id" type="hidden" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
