@@ -47,6 +47,16 @@ Cada integrante ejecuta estos pasos en su propia computadora. El equipo comparte
    dotnet run --project PuntoVenta.Web
    ```
 
+### Arranque diario
+
+Después de completar la configuración inicial, inicia SQL Server y la aplicación con un solo comando:
+
+```bash
+./scripts/run-local.sh
+```
+
+El script espera a que el healthcheck de SQL Server esté listo y luego abre la aplicación en `http://localhost:5077`. Deja el contenedor activo al cerrar la aplicación; `docker compose down` lo detiene y conserva los datos. El script no repite el bootstrap ni aplica migraciones automáticamente: el bootstrap puede cambiar la contraseña local existente y las migraciones se aplican al preparar la base o cuando cambia el esquema.
+
 `PuntoVenta.Infrastructure/Data/AppDbContextFactory.cs` lee ese mismo User Secrets store en Development. Las variables de entorno pueden sobrescribirlo en otros entornos.
 
 ## Detener SQL Server y conservar los datos
