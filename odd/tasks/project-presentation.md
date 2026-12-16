@@ -15,10 +15,10 @@ El alcance produce una presentación editable de PowerPoint y su versión PDF; n
 - **T1 — Evidencia del proyecto; S1–S3; route: inline; commit: e9febff.** Reunir y verificar datos de arquitectura, modelos, flujos, persistencia, interfaz, configuración y pruebas; no leer secretos ni usar datos privados.
 - **T2 — Presentación y PDF detallados; S1–S3; route: inline; commit: e9febff.** Crear el PowerPoint editable y el PDF español con explicación progresiva, diagramas legibles y contenido parte por parte, sustentado en el código vigente.
 - **T3 — Verificar entregables; S1–S3; route: inline; commit: e9febff.** Confirmar exportación, lectura visual/estructural, coherencia de afirmaciones y ausencia de secretos; dejar rutas de los archivos al usuario.
-- **T4 — Evidencia de arranque y operaciones; S4–S5; route: bounded explore; commit: pending.** Verificar comandos locales/Docker y código de CRUD, venta, factura, framework y persistencia para la revisión concisa.
+- **T4 — Evidencia de arranque y operaciones; S4–S5; route: bounded explore; commit: 5d12abf.** Verificar comandos locales/Docker y código de CRUD, venta, factura, framework y persistencia para la revisión concisa.
 - **T5 — Demo aislada y capturas; S4; route: inline; commit: 47e12f9.** Ejecutar la aplicación con datos sintéticos aislados y capturar pantallas útiles.
-- **T6 — Resumir la presentación y el PDF; S4–S5; route: inline; commit: pending.** Reorganizar el material para explicar lo esencial, con comandos, stack, CRUD, venta, factura, código y capturas, sin extenderse.
-- **T7 — Verificar la versión concisa; S4–S5; route: inline; commit: pending.** Comprobar exactitud, brevedad, legibilidad, imágenes, exportación y ausencia de secretos/datos privados.
+- **T6 — Resumir la presentación y el PDF; S4–S5; route: inline; commit: 5d12abf.** Reorganizar el material para explicar lo esencial, con comandos, stack, CRUD, venta, factura, código y capturas, sin extenderse.
+- **T7 — Verificar la versión concisa; S4–S5; route: inline; commit: 5d12abf.** Comprobar exactitud, brevedad, legibilidad, imágenes, exportación y ausencia de secretos/datos privados.
 
 ## Log
 
@@ -89,3 +89,7 @@ Generated a new 12-slide editable PPTX and 12-page PDF with the existing visual 
 ### L16 — T7 content and visual verification
 
 Confirmed PPTX archive integrity, exactly 12 slides, four embedded PNG captures, and exactly 12 PDF pages. Extracted text includes the setup commands, stack, CRUD method names, sale confirmation/persistence, invoice route and browser print behavior. Secret-like patterns and literal newline artifacts were absent. Rendered and visually checked all 12 slides; after refining the invoice source label and caption, re-exported and checked slides 10–12 again. `git diff --check` passed. Native assessment and local work-unit commit remain.
+
+### L17 — T7 closed; concise revision committed locally
+
+The final native assessment returned medium risk with `reviewDue: false`; no separate native review was due. Commit `5d12abf` contains the 12-slide PPTX/PDF and the task document with verification evidence through L16. This revision is local only; the user did not request a new push.
