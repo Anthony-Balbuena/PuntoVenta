@@ -8,16 +8,17 @@ El alcance produce una presentación editable de PowerPoint y su versión PDF; n
 2. **S2.** El usuario pidió: “hazme un ndocumento para una presentación y power Pointer explicando cada cosa del proyecto parte por parte, bien explicado y detallado”.
 3. **S3.** Formato seleccionado por el usuario: “PowerPoint y PDF”.
 4. **S4.** El usuario pidió: “está bien pero no tiene partes del codigo cuando nestas. explicando, puedes correrlo tirarle captures y ponerlos en el power point”.
+5. **S5.** El usuario pidió: “La diapisitiva me la vas a arreglar, me la vas hacer las corta que detalle todo, con todo y imagenes, que yo la pueda explicar se entienda y que se vea que se de lo que hablo,me a poner todo lo importante como se levanta el contenedor los cdigos uqe hay que tirar y una explicacion es comando se usa para crear el docker etc, como haces en codigo para vender, como haces para guardar para actualizar, listar y eliminar como haces para imprimir la factura, como se conecto todo con el framework lengiajes infraestrusturas todo corto no me hagas algo de tanta paginas”.
 
 ## Tasks
 
 - **T1 — Evidencia del proyecto; S1–S3; route: inline; commit: e9febff.** Reunir y verificar datos de arquitectura, modelos, flujos, persistencia, interfaz, configuración y pruebas; no leer secretos ni usar datos privados.
 - **T2 — Presentación y PDF detallados; S1–S3; route: inline; commit: e9febff.** Crear el PowerPoint editable y el PDF español con explicación progresiva, diagramas legibles y contenido parte por parte, sustentado en el código vigente.
 - **T3 — Verificar entregables; S1–S3; route: inline; commit: e9febff.** Confirmar exportación, lectura visual/estructural, coherencia de afirmaciones y ausencia de secretos; dejar rutas de los archivos al usuario.
-- **T4 — Fragmentos de código y captura segura; S4; route: bounded explore; commit: 47e12f9.** Identificar excerpts verificables y una ruta segura para capturar la app sin exponer datos existentes.
+- **T4 — Evidencia de arranque y operaciones; S4–S5; route: bounded explore; commit: pending.** Verificar comandos locales/Docker y código de CRUD, venta, factura, framework y persistencia para la revisión concisa.
 - **T5 — Demo aislada y capturas; S4; route: inline; commit: 47e12f9.** Ejecutar la aplicación con datos sintéticos aislados y capturar pantallas útiles.
-- **T6 — Actualizar presentación y PDF; S4; route: inline; commit: 47e12f9.** Insertar fragmentos de código explicados y capturas legibles en ambos entregables.
-- **T7 — Verificación final; S4; route: inline; commit: 47e12f9.** Comprobar fidelidad del código, legibilidad visual, exportación y ausencia de secretos/datos privados.
+- **T6 — Resumir la presentación y el PDF; S4–S5; route: inline; commit: pending.** Reorganizar el material para explicar lo esencial, con comandos, stack, CRUD, venta, factura, código y capturas, sin extenderse.
+- **T7 — Verificar la versión concisa; S4–S5; route: inline; commit: pending.** Comprobar exactitud, brevedad, legibilidad, imágenes, exportación y ausencia de secretos/datos privados.
 
 ## Log
 
@@ -70,3 +71,21 @@ Added five source-linked code-example slides and four screenshots to the editabl
 ### L12 — T7 final verification
 
 Confirmed PPTX archive integrity, 35 slides, four embedded PNG captures, and a 35-page PDF. Extracted text contains the five intended code examples and synthetic invoice workflow; tested secret-like patterns and literal escaped-newline artifacts are absent. Rendered slides 25–33 after fixes and reviewed all nine for legibility. `git diff --check` passed; native assessment returned medium risk with `reviewDue: false`. Commit `47e12f9` contains the updated deliverables. No push or PR was requested.
+
+### L13 — Request for concise instructional revision
+
+La diapisitiva me la vas a arreglar, me la vas hacer las corta que detalle todo, con todo y imagenes, que yo la pueda explicar se entienda y que se vea que se de lo que hablo,me a poner todo lo importante como se levanta el contenedor los cdigos uqe hay que tirar y una explicacion es comando se usa para crear el docker etc, como haces en codigo para vender, como haces para guardar para actualizar, listar y eliminar como haces para imprimir la factura, como se conecto todo con el framework lengiajes infraestrusturas todo corto no me hagas algo de tanta paginas
+
+### L14 — T4 evidence verified; concise revision planned
+
+Read-only source map verified: ASP.NET Core MVC/.NET 10, C#, Razor, JavaScript, EF Core, SQL Server 2022 and Docker Compose (`README.md:1-13`; Web/Infrastructure `.csproj`; `compose.yaml:1-8`). Initial setup commands and daily launch are documented in `README.md:16-49`; `scripts/run-local.sh:1-9` waits for SQL health then starts the web app. Compose starts SQL Server only; the web app is run by .NET. Product CRUD paths are in `ProductosController.cs:11-146` and `ProductoService.cs:26-91`; the slide will call this a Product example and distinguish client/category delete rules. Sale POST calls `ConfirmarAsync` (`VentasController.cs:34-61`); Application validates current stock/prices, generates invoice and confirms a transaction (`VentaService.cs:31-168`). Invoice GET and browser print are verified in `VentasController.cs:26-30` and `Views/Ventas/Invoice.cshtml:10-38`.
+
+Decision: replace the 35-slide deck with a 12-slide walkthrough: stack, first-time Docker/database setup, daily start/stop, Product CRUD, sales POST and atomic persistence, invoice printing, and the four already-reviewed real captures from the isolated synthetic demo. Do not use the user's database, add secrets, or make another sale.
+
+### L15 — T6 concise export generated
+
+Generated a new 12-slide editable PPTX and 12-page PDF with the existing visual system. Slides cover the stack, first-time Docker/database commands, daily launch, Product CRUD code, POST sale validation, transaction/stock persistence, browser invoice printing, and four previously reviewed isolated-demo captures. Export and content/visual verification continue in T7; this revision has not been committed or pushed.
+
+### L16 — T7 content and visual verification
+
+Confirmed PPTX archive integrity, exactly 12 slides, four embedded PNG captures, and exactly 12 PDF pages. Extracted text includes the setup commands, stack, CRUD method names, sale confirmation/persistence, invoice route and browser print behavior. Secret-like patterns and literal newline artifacts were absent. Rendered and visually checked all 12 slides; after refining the invoice source label and caption, re-exported and checked slides 10–12 again. `git diff --check` passed. Native assessment and local work-unit commit remain.
