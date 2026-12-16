@@ -12,10 +12,10 @@ Branch: `feature/ventas`, based on `feature/catalogos`; do not push or merge wit
 
 ## Tasks
 
-- T-SALES-001 — S1–S2; route: inline; status: pending database-level concurrency proof; Application use case, server-side validation, computed totals, stock concurrency handling, invoice number and transaction that saves the confirmed sale and deducts stock; service tests; `Risk: item 1 (sale/invoice/stock persistence), item 4 (concurrent stock updates)`; commit: `07f8a89fe550495e9975372ed9d062581640fd4d`.
+- T-SALES-001 — S1–S2; route: inline; status: in progress; direct scalar SQL execution change implemented to avoid EF composing `NEXT VALUE FOR`; 81/81 xUnit, solution build 0 warnings/errors, and `git diff --check` passed; Application use case, server-side validation, computed totals, stock concurrency handling, invoice number and transaction that saves the confirmed sale and deducts stock; service tests; real SQL Server sequence/concurrency/rollback proof remains pending in T-SALES-005; `Risk: item 1 (sale/invoice/stock persistence), item 4 (concurrent stock updates)`; implementation commit: `07f8a89fe550495e9975372ed9d062581640fd4d`.
 - T-SALES-002 — S1; route: inline; status: pending browser-flow proof; MVC sale-entry form for client and multiple product/quantity rows, client/server validation, accessible navigation, controller tests; `Risk: item 1 (persisted sale flow), item 3 (shared navigation/routes)`; commit: `422edfd`.
 - T-SALES-003 — S3; route: inline; status: done; sales list/detail and printable persisted invoice, repository read queries and Web tests; `Risk: none (additive read-only queries and routes; no existing contract changed)`; commit: `a50a884`.
-- T-SALES-004 — S1–S4; route: inline; status: in progress; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
+- T-SALES-004 — S1–S4; route: inline; status: pending; final verification, native assessment/review as required, task log evidence, and an accessible Spanish explanation of the implemented code; remain open for T-SALES-005/T-SALES-006 evidence; commit: pending.
 - T-SALES-005 — S2; route: inline when a safe isolated SQL Server test environment is available; status: blocked waiting for that environment; verify real concurrent stock updates and database rollback; `Risk: item 1 (persisted stock/sale consistency), item 4 (concurrency)`; commit: pending.
 - T-SALES-006 — S1, S3; route: inline when a browser test environment is available; status: blocked waiting for browser-flow verification; exercise form add/remove/reindex, validation state and live totals, plus invoice print preview; `Risk: item 6 (no automated test currently catches browser regressions)`; commit: pending.
 - T-SALES-007 — S5; route: inline; status: done; pushed local `feature/ventas` to `origin` and set upstream; no PR/merge; `Risk: item 5 (publishing a branch)`; pushed tip: `5e363034f192fb3f7e78f5aa7550a394fde95a91`.
@@ -65,3 +65,15 @@ The user explicitly said “pushea la de venta” after confirming `feature/vent
 ### L11 — Push verification and plan audit
 
 `git push --set-upstream origin feature/ventas` succeeded. `git rev-parse HEAD` and `git ls-remote origin refs/heads/feature/ventas` both returned `5e363034f192fb3f7e78f5aa7550a394fde95a91`; the local branch tracks `origin/feature/ventas`. The current plan keeps T-SALES-001/002 pending their unverified SQL Server/browser proof, T-SALES-003 done based on tests/build, T-SALES-004 in progress, and T-SALES-005/006 blocked. `.directory` and `PuntoVenta.zip` remain untracked and were not pushed.
+
+### L12 — Reported invoice-sequence failure
+
+The user reported this SQL Server error while confirming a sale: “NEXT VALUE FOR function is not allowed in check constraints, default objects, computed columns, views, user-defined functions, user-defined aggregates, user-defined table types, sub-queries, common table expressions, derived tables or return statements.” A read-only trace found `EfFacturaNumeroGenerator` composes `Database.SqlQueryRaw<long>(...).SingleAsync()`; this may wrap `NEXT VALUE FOR` in a derived query. This is a probable cause, not yet verified by executing the SQL against an isolated SQL Server. No sale, database command, or secret inspection was performed. T-SALES-005 still requires a safe SQL Server integration test.
+
+### L13 — Invoice sequence fix and checks
+
+Changed `EfFacturaNumeroGenerator` to execute `SELECT NEXT VALUE FOR dbo.FacturaNumeroSeq` as a direct scalar `DbCommand`, attaching EF's current transaction and closing the connection only if this method opened it. This avoids LINQ/EF query composition around the sequence function. Full xUnit passed 81/81; solution build passed with 0 warnings/errors; `git diff --check` passed. No SQL Server sequence query or sale was executed, so the screenshot-reported runtime failure is not yet verified fixed; T-SALES-001 remains in progress and T-SALES-005 remains blocked.
+
+### L14 — Independent verification of sequence fix
+
+The independent verifier reported S1 met from Application/unit-test evidence and S2 still unverified for closure because actual SQL Server sequence execution, concurrency, and rollback were not exercised. It independently passed the full test suite (81/81), solution build (0 warnings/errors), and `git diff --check`. The direct scalar command is structurally consistent with avoiding EF subquery composition, but the runtime fix remains unverified until T-SALES-005 can run safely.
