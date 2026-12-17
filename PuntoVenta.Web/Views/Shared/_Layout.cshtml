@@ -1,59 +1,215 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "pv-nav__link is-active"
+            : "pv-nav__link";
+    string? AriaCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PuntoVenta.Web</title>
+    <title>@ViewData["Title"] · PuntoVenta</title>
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem("pv-theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch {
+                // Ignorar si el almacenamiento local no está disponible.
+            }
+        })();
+    </script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/PuntoVenta.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PuntoVenta.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+<body class="pv-body">
+    <a class="pv-skip-link no-print" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <div class="pv-shell">
+        <div class="pv-drawer-backdrop no-print" id="pv-drawer-backdrop" hidden></div>
+
+        <aside class="pv-sidebar no-print" id="pv-sidebar" aria-label="Menú lateral">
+            <div class="pv-sidebar__header">
+                <a class="pv-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="pv-brand__mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="3" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                            <line x1="6" y1="15" x2="10" y2="15" />
+                        </svg>
+                    </span>
+                    <span class="pv-brand__text">
+                        <strong>PuntoVenta</strong>
+                        <small>Sistema POS</small>
+                    </span>
+                </a>
+                <button type="button" class="pv-icon-btn pv-sidebar__close d-lg-none" id="pv-drawer-close" aria-label="Cerrar menú de navegación">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Clientes" asp-action="Index">Clientes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Productos" asp-action="Index">Productos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Ventas" asp-action="Index">Ventas</a>
-                        </li>
-                    </ul>
-                </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+            <div class="pv-sidebar__cta">
+                <a asp-area="" asp-controller="Ventas" asp-action="Create" class="pv-btn pv-btn--primary pv-btn--pill w-100">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>Nueva venta</span>
+                </a>
+            </div>
+
+            <nav class="pv-nav" aria-label="Navegación principal">
+                <p class="pv-nav__section">General</p>
+                <ul class="pv-nav__list">
+                    <li>
+                        <a class="@NavClass("Home")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@AriaCurrent("Home")">
+                            <svg class="pv-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                            </svg>
+                            <span>Inicio</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@NavClass("Ventas")" asp-area="" asp-controller="Ventas" asp-action="Index" aria-current="@AriaCurrent("Ventas")">
+                            <svg class="pv-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                <line x1="3" y1="6" x2="21" y2="6" />
+                                <path d="M16 10a4 4 0 0 1-8 0" />
+                            </svg>
+                            <span>Ventas</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <p class="pv-nav__section">Catálogos</p>
+                <ul class="pv-nav__list">
+                    <li>
+                        <a class="@NavClass("Productos")" asp-area="" asp-controller="Productos" asp-action="Index" aria-current="@AriaCurrent("Productos")">
+                            <svg class="pv-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                                <line x1="12" y1="22.08" x2="12" y2="12" />
+                            </svg>
+                            <span>Productos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@NavClass("Clientes")" asp-area="" asp-controller="Clientes" asp-action="Index" aria-current="@AriaCurrent("Clientes")">
+                            <svg class="pv-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            <span>Clientes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@NavClass("Categorias")" asp-area="" asp-controller="Categorias" asp-action="Index" aria-current="@AriaCurrent("Categorias")">
+                            <svg class="pv-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                                <line x1="7" y1="7" x2="7.01" y2="7" />
+                            </svg>
+                            <span>Categorías</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="pv-sidebar__footer">
+                <button type="button" class="pv-theme-toggle" id="pv-theme-toggle" aria-label="Cambiar entre modo claro y modo oscuro">
+                    <span class="pv-theme-toggle__icon pv-theme-toggle__icon--sun" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5" />
+                            <line x1="12" y1="1" x2="12" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="23" />
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                            <line x1="1" y1="12" x2="3" y2="12" />
+                            <line x1="21" y1="12" x2="23" y2="12" />
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                        </svg>
+                    </span>
+                    <span class="pv-theme-toggle__icon pv-theme-toggle__icon--moon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                    <span class="pv-theme-toggle__label" data-theme-label>Modo oscuro</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="pv-workspace">
+            <header class="pv-topbar no-print">
+                <div class="pv-topbar__left">
+                    <button type="button"
+                            class="pv-icon-btn d-lg-none"
+                            id="pv-drawer-open"
+                            aria-label="Abrir menú de navegación"
+                            aria-controls="pv-sidebar"
+                            aria-expanded="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <div class="pv-breadcrumb">
+                        <span class="pv-breadcrumb__app">PuntoVenta</span>
+                        <span class="pv-breadcrumb__sep" aria-hidden="true">/</span>
+                        <span class="pv-breadcrumb__current">@(ViewData["Title"] ?? "Panel")</span>
+                    </div>
+                </div>
+                <div class="pv-topbar__right">
+                    @if (!string.Equals(currentController, "Ventas", StringComparison.OrdinalIgnoreCase) ||
+                         !string.Equals(currentAction, "Create", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <a asp-area="" asp-controller="Ventas" asp-action="Create" class="pv-btn pv-btn--subtle pv-btn--sm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            <span>Venta rápida</span>
+                        </a>
+                    }
+                </div>
+            </header>
+
+            <main id="contenido-principal" class="pv-main" tabindex="-1">
+                <div class="pv-container">
+                    <partial name="_Alerts" />
+                    @RenderBody()
+                </div>
+            </main>
+
+            <footer class="pv-footer no-print">
+                <div class="pv-container pv-footer__inner">
+                    <span>&copy; 2026 PuntoVenta · ITLA</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="pv-footer__link">Privacidad</a>
+                </div>
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PuntoVenta.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

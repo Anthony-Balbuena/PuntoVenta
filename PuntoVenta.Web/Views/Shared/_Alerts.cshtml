@@ -1,0 +1,48 @@
+@{
+    var successMessage = TempData["Success"] as string ?? TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["Error"] as string ?? TempData["ErrorMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="pv-alerts-stack no-print" aria-live="polite">
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="pv-alert pv-alert--success" role="status" data-auto-dismiss="6000">
+                <span class="pv-alert__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                </span>
+                <div class="pv-alert__content">@successMessage</div>
+                <button type="button" class="pv-alert__close" aria-label="Cerrar notificación" data-alert-close>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="pv-alert pv-alert--danger" role="alert">
+                <span class="pv-alert__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </span>
+                <div class="pv-alert__content">@errorMessage</div>
+                <button type="button" class="pv-alert__close" aria-label="Cerrar alerta" data-alert-close>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+        }
+    </div>
+}
