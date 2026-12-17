@@ -59,9 +59,9 @@ El script espera a que el healthcheck de SQL Server esté listo y luego abre la 
 
 ### Uso desde otro worktree
 
-`.env` está ignorado por Git, así que cada checkout o worktree necesita su propio archivo local. Copialo desde un checkout ya configurado con permisos restrictivos o créalo desde `local-config/sqlserver-variables.example`; nunca lo agregues a Git. No incluyas valores secretos en comandos compartidos.
+`.env` está ignorado por Git, así que cada checkout o worktree necesita su propio archivo local. Cópialo desde un checkout ya configurado con permisos restrictivos o créalo desde `local-config/sqlserver-variables.example`; nunca lo agregues a Git. No incluyas valores secretos en comandos compartidos.
 
-Docker Compose deriva por defecto el nombre del proyecto y del volumen del directorio del checkout. Un worktree distinto puede crear una base separada: preparala una sola vez con el bootstrap y la migración inicial. Además, solo un checkout puede usar el puerto local `14333` a la vez. Si está ocupado, detené el servicio SQL del otro checkout con `docker compose stop sqlserver` desde ese directorio; el volumen se conserva. No uses `docker compose down -v` para liberar el puerto.
+Docker Compose deriva por defecto el nombre del proyecto y del volumen del directorio del checkout. Un worktree distinto puede crear una base separada: prepárala una sola vez con el bootstrap y la migración inicial. Además, solo un checkout puede usar el puerto local `14333` a la vez. Si está ocupado, detén el servicio SQL del otro checkout con `docker compose stop sqlserver` desde ese directorio; el volumen se conserva. No uses `docker compose down -v` para liberar el puerto.
 
 `PuntoVenta.Infrastructure/Data/AppDbContextFactory.cs` lee ese mismo User Secrets store en Development. Las variables de entorno pueden sobrescribirlo en otros entornos.
 
