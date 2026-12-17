@@ -1,14 +1,39 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using PuntoVenta.Application.Catalogos;
+using PuntoVenta.Application.Ventas;
 using PuntoVenta.Web.Models;
 
 namespace PuntoVenta.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(
+    IProductoService productoService,
+    IClienteService clienteService,
+    ICategoriaService categoriaService,
+    IVentaService ventaService) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken cancellationToken = default)
     {
-        return View();
+        var productos = await productoService.GetAllAsync(cancellationToken: cancellationToken);
+        var clientes = await clienteService.GetAllAsync(cancellationToken);
+        var categorias = await categoriaService.GetAllAsync(cancellationToken);
+        var ventas = await ventaService.ListarAsync(cancellationToken);
+
+        var modelo = new PanelInicioViewModel
+        {
+            TotalProductos = productos.Count,
+            ProductosStockBajo = productos.Count(producto => producto.Stock <= 5),
+            TotalClientes = clientes.Count,
+            TotalCategorias = categorias.Count,
+            TotalVentas = ventas.Count,
+            MontoTotalVendido = ventas.Sum(venta => venta.Total),
+            VentasRecientes = ventas
+                .OrderByDescending(venta => venta.Fecha)
+                .Take(5)
+                .ToArray()
+        };
+
+        return View(modelo);
     }
 
     public IActionResult Privacy()

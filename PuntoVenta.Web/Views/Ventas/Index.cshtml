@@ -4,46 +4,68 @@
     ViewData["Title"] = "Ventas";
 }
 
-<h1>Ventas</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-primary">Nueva venta</a>
-</p>
-
-@if (TempData["Success"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-
-@if (Model.Count == 0)
-{
-    <p class="text-muted">Todavía no hay ventas registradas.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Factura</th>
-                    <th>Cliente</th>
-                    <th class="text-end">Total</th>
-                    <th><span class="visually-hidden">Acciones</span></th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var venta in Model)
-            {
-                <tr>
-                    <td>@venta.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@venta.NumeroFactura</td>
-                    <td>@venta.ClienteNombre</td>
-                    <td class="text-end">@venta.Total.ToString("0.00")</td>
-                    <td><a asp-action="Details" asp-route-id="@venta.Id">Ver detalle</a></td>
-                </tr>
-            }
-            </tbody>
-        </table>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Ventas</h1>
+        <p class="pv-page-header__subtitle">Historial de ventas confirmadas y acceso directo a sus facturas.</p>
     </div>
-}
+    <div class="pv-page-header__actions">
+        <a asp-action="Create" class="pv-btn pv-btn--primary pv-btn--pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Nueva venta</span>
+        </a>
+    </div>
+</div>
+
+<div class="pv-card">
+    @if (Model.Count == 0)
+    {
+        <div class="pv-empty-state">
+            <div class="pv-empty-state__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                </svg>
+            </div>
+            <h2>Todavía no hay ventas registradas</h2>
+            <p>Inicia una nueva venta para generar tu primera factura y actualizar el inventario.</p>
+            <a asp-action="Create" class="pv-btn pv-btn--primary">Registrar nueva venta</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="pv-table">
+                <thead>
+                    <tr>
+                        <th>Factura</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var venta in Model)
+                {
+                    <tr>
+                        <td><span class="pv-badge pv-badge--indigo pv-mono">@venta.NumeroFactura</span></td>
+                        <td class="pv-tabular">@venta.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="pv-table__primary">@venta.ClienteNombre</td>
+                        <td class="text-end pv-tabular fw-semibold">@venta.Total.ToString("0.00")</td>
+                        <td class="text-end">
+                            <div class="pv-table__actions">
+                                <a asp-action="Details" asp-route-id="@venta.Id" class="pv-action-link" aria-label="Ver detalle de @venta.NumeroFactura">Ver detalle</a>
+                                <a asp-action="Invoice" asp-route-id="@venta.Id" class="pv-action-link" aria-label="Ver factura @venta.NumeroFactura">Factura</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -9,83 +9,71 @@
         size: A4;
         margin: 1.5cm;
     }
-
-    @@media print {
-        body > header, body > footer, .no-print {
-            display: none !important;
-        }
-
-        body {
-            background: #fff !important;
-            color: #000 !important;
-        }
-
-        .container {
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        .invoice-sheet {
-            border: 0 !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-        }
-    }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4 no-print">
-    <h1>Factura</h1>
-    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
+<div class="pv-page-header no-print">
+    <div>
+        <h1 class="pv-page-header__title">Factura @Model.NumeroFactura</h1>
+        <p class="pv-page-header__subtitle">Vista lista para imprimir en papel A4 desde el navegador.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <button type="button" class="pv-btn pv-btn--primary pv-btn--pill" onclick="window.print()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>Imprimir</span>
+        </button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="pv-btn pv-btn--secondary">Volver al detalle</a>
+    </div>
 </div>
 
-<article class="invoice-sheet border rounded p-4">
-    <header class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+<article class="pv-invoice-sheet invoice-sheet">
+    <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-4 mb-4" style="border-color: var(--pv-hairline) !important;">
         <div>
-            <h1>Factura</h1>
-            <p class="mb-0">Número: <strong>@Model.NumeroFactura</strong></p>
+            <p class="mb-1 text-uppercase fw-bold" style="font-size: 0.74rem; letter-spacing: 0.08em; color: var(--pv-primary);">PuntoVenta · Comprobante</p>
+            <h2 class="h2 fw-bold mb-1" style="letter-spacing: -0.025em; color: var(--pv-ink);">Factura</h2>
+            <p class="mb-0" style="color: var(--pv-ink-muted);">Número: <strong class="pv-mono" style="color: var(--pv-ink);">@Model.NumeroFactura</strong></p>
         </div>
-        <div class="text-end">
-            <p class="mb-0">Fecha</p>
-            <strong>@Model.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+        <div class="text-sm-end">
+            <p class="mb-1 text-uppercase fw-bold" style="font-size: 0.74rem; letter-spacing: 0.06em; color: var(--pv-ink-muted);">Fecha de emisión</p>
+            <strong class="pv-tabular" style="font-size: 1rem; color: var(--pv-ink);">@Model.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
         </div>
     </header>
 
-    <section aria-labelledby="cliente-factura">
-        <h2 id="cliente-factura" class="h5">Cliente</h2>
-        <p>@Model.ClienteNombre</p>
+    <section aria-labelledby="cliente-factura" class="mb-4 p-3 rounded-3" style="background: var(--pv-canvas-soft); border: 1px solid var(--pv-hairline);">
+        <h3 id="cliente-factura" class="text-uppercase fw-bold mb-1" style="font-size: 0.74rem; letter-spacing: 0.06em; color: var(--pv-ink-muted);">Facturado a</h3>
+        <p class="mb-0 fw-semibold" style="font-size: 1rem; color: var(--pv-ink);">@Model.ClienteNombre</p>
     </section>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th class="text-end">Cantidad</th>
-                <th class="text-end">Precio unitario</th>
-                <th class="text-end">Importe</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var linea in Model.Detalles)
-        {
-            <tr>
-                <td>@linea.ProductoNombre</td>
-                <td class="text-end">@linea.Cantidad</td>
-                <td class="text-end">@linea.PrecioUnitario.ToString("0.00")</td>
-                <td class="text-end">@linea.Subtotal.ToString("0.00")</td>
-            </tr>
-        }
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="3" class="text-end">Total</th>
-                <th class="text-end">@Model.Total.ToString("0.00")</th>
-            </tr>
-        </tfoot>
-    </table>
+    <div class="table-responsive">
+        <table class="pv-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Precio unitario</th>
+                    <th class="text-end">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var linea in Model.Detalles)
+            {
+                <tr>
+                    <td class="pv-table__primary">@linea.ProductoNombre</td>
+                    <td class="text-end pv-tabular">@linea.Cantidad</td>
+                    <td class="text-end pv-tabular">@linea.PrecioUnitario.ToString("0.00")</td>
+                    <td class="text-end pv-tabular fw-semibold">@linea.Subtotal.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end pt-4 pb-2 px-4" style="font-size: 0.95rem; color: var(--pv-ink-muted);">Total</th>
+                    <th class="text-end pt-4 pb-2 px-4 pv-tabular" style="font-size: 1.3rem; font-weight: 800; color: var(--pv-ink);">@Model.Total.ToString("0.00")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
 </article>
-
-<p class="mt-3 no-print">
-    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Volver al detalle</a>
-</p>
