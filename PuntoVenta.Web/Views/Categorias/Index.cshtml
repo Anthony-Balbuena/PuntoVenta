@@ -1,50 +1,68 @@
 @model IReadOnlyList<PuntoVenta.Application.Catalogos.CategoriaFormModel>
+
 @{
     ViewData["Title"] = "Categorías";
 }
 
-<h1>Categorías</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Categorías</h1>
+        <p class="pv-page-header__subtitle">Organiza tus productos en grupos claros para agilizar las ventas.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Create" class="pv-btn pv-btn--primary pv-btn--pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Nueva categoría</span>
+        </a>
+    </div>
+</div>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="status">@successMessage</div>
-}
-@if (TempData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-warning" role="alert">@errorMessage</div>
-}
-
-<p>
-    <a asp-action="Create" class="btn btn-primary">Crear categoría</a>
-</p>
-
-@if (Model.Count == 0)
-{
-    <p>No hay categorías registradas.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">Nombre</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var categoria in Model)
-        {
-            <tr>
-                <td>@categoria.Nombre</td>
-                <td>@categoria.Descripcion</td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@categoria.Id">Detalle</a> |
-                    <a asp-action="Edit" asp-route-id="@categoria.Id">Editar</a> |
-                    <a asp-action="Delete" asp-route-id="@categoria.Id">Eliminar</a>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
-}
+<div class="pv-card">
+    @if (Model.Count == 0)
+    {
+        <div class="pv-empty-state">
+            <div class="pv-empty-state__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                    <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+            </div>
+            <h2>No hay categorías registradas</h2>
+            <p>Crea al menos una categoría para poder clasificar tus productos.</p>
+            <a asp-action="Create" class="pv-btn pv-btn--primary">Crear categoría</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="pv-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var categoria in Model)
+                {
+                    <tr>
+                        <td class="pv-table__primary">@categoria.Nombre</td>
+                        <td>@(string.IsNullOrWhiteSpace(categoria.Descripcion) ? "Sin descripción" : categoria.Descripcion)</td>
+                        <td class="text-end">
+                            <div class="pv-table__actions">
+                                <a asp-action="Details" asp-route-id="@categoria.Id" class="pv-action-link" aria-label="Ver detalles de @categoria.Nombre">Detalles</a>
+                                <a asp-action="Edit" asp-route-id="@categoria.Id" class="pv-action-link" aria-label="Editar @categoria.Nombre">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@categoria.Id" class="pv-action-link pv-action-link--danger" aria-label="Eliminar @categoria.Nombre">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

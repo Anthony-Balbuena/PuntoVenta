@@ -4,33 +4,47 @@
     ViewData["Title"] = "Crear cliente";
 }
 
-<h1>Crear cliente</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Crear cliente</h1>
+        <p class="pv-page-header__subtitle">Registra un nuevo cliente con sus datos de identificación y contacto.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver a clientes</a>
+    </div>
+</div>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Nombre" class="form-label"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="CedulaORnc" class="form-label"></label>
-        <input asp-for="CedulaORnc" class="form-control" />
-        <span asp-validation-for="CedulaORnc" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Telefono" class="form-label"></label>
-        <input asp-for="Telefono" class="form-control" />
-        <span asp-validation-for="Telefono" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Correo" class="form-label"></label>
-        <input asp-for="Correo" class="form-control" />
-        <span asp-validation-for="Correo" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" placeholder="Ej. María Pérez" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="CedulaORnc" class="form-label"></label>
+                <input asp-for="CedulaORnc" class="form-control pv-mono" placeholder="Opcional" />
+                <span asp-validation-for="CedulaORnc" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Telefono" class="form-label"></label>
+                <input asp-for="Telefono" class="form-control pv-tabular" placeholder="Opcional" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Correo" class="form-label"></label>
+            <input asp-for="Correo" type="email" class="form-control" placeholder="correo@ejemplo.com" />
+            <span asp-validation-for="Correo" class="text-danger"></span>
+        </div>
+        <div class="pv-form-actions">
+            <button type="submit" class="pv-btn pv-btn--primary pv-btn--pill">Guardar cliente</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

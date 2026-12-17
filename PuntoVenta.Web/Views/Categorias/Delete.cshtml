@@ -1,13 +1,46 @@
 @model PuntoVenta.Application.Catalogos.CategoriaFormModel
+
 @{
     ViewData["Title"] = "Eliminar categoría";
 }
 
-<h1>Eliminar categoría</h1>
-<p>¿Querés eliminar la categoría <strong>@Model.Nombre</strong>?</p>
-<p>Las categorías con productos asociados no se pueden eliminar.</p>
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <input asp-for="Id" type="hidden" />
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Eliminar categoría</h1>
+        <p class="pv-page-header__subtitle">Confirma si deseas eliminar esta categoría del catálogo.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver</a>
+    </div>
+</div>
+
+<div class="pv-card pv-card--padded pv-card--narrow pv-card--danger">
+    <div class="pv-alert pv-alert--danger mb-4" role="alert">
+        <span class="pv-alert__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+        </span>
+        <div class="pv-alert__content">No se podrá eliminar si existen productos asociados a esta categoría.</div>
+    </div>
+
+    <dl class="pv-detail-grid mb-4">
+        <div class="pv-detail-item">
+            <dt>Nombre</dt>
+            <dd>@Model.Nombre</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Descripción</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)</dd>
+        </div>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="pv-form-actions mt-0 pt-3">
+            <button type="submit" class="pv-btn pv-btn--danger pv-btn--pill">Confirmar eliminación</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
