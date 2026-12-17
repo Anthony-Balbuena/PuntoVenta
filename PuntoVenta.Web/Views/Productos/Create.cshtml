@@ -4,35 +4,49 @@
     ViewData["Title"] = "Crear producto";
 }
 
-<h1>Crear producto</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Crear producto</h1>
+        <p class="pv-page-header__subtitle">Agrega un nuevo artículo al catálogo con su precio y stock inicial.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver a productos</a>
+    </div>
+</div>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Nombre" class="form-label"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Precio" class="form-label"></label>
-        <input asp-for="Precio" type="number" min="0" step="0.01" class="form-control" />
-        <span asp-validation-for="Precio" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Stock" class="form-label"></label>
-        <input asp-for="Stock" type="number" min="0" step="1" class="form-control" />
-        <span asp-validation-for="Stock" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="CategoriaId" class="form-label"></label>
-        <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
-            <option value="">Seleccione una categoría</option>
-        </select>
-        <span asp-validation-for="CategoriaId" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" placeholder="Ej. Cable USB-C 2m" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Precio" class="form-label"></label>
+                <input asp-for="Precio" type="number" min="0" step="0.01" class="form-control pv-tabular" />
+                <span asp-validation-for="Precio" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Stock" class="form-label"></label>
+                <input asp-for="Stock" type="number" min="0" step="1" class="form-control pv-tabular" />
+                <span asp-validation-for="Stock" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CategoriaId" class="form-label"></label>
+            <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
+                <option value="">Seleccione una categoría</option>
+            </select>
+            <span asp-validation-for="CategoriaId" class="text-danger"></span>
+        </div>
+        <div class="pv-form-actions">
+            <button type="submit" class="pv-btn pv-btn--primary pv-btn--pill">Guardar producto</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -4,45 +4,69 @@
     ViewData["Title"] = "Clientes";
 }
 
-<h1>Clientes</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Clientes</h1>
+        <p class="pv-page-header__subtitle">Directorio de clientes registrados para facturación y seguimiento.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Create" class="pv-btn pv-btn--primary pv-btn--pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Nuevo cliente</span>
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Nuevo cliente</a>
-</p>
-
-@if (TempData["Success"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-@if (TempData["Error"] is string errorMessage)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Cédula o RNC</th>
-            <th>Teléfono</th>
-            <th>Correo electrónico</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var cliente in Model)
+<div class="pv-card">
+    @if (Model.Count == 0)
     {
-        <tr>
-            <td>@cliente.Nombre</td>
-            <td>@cliente.CedulaORnc</td>
-            <td>@cliente.Telefono</td>
-            <td>@cliente.Correo</td>
-            <td>
-                <a asp-action="Details" asp-route-id="@cliente.Id">Detalles</a> |
-                <a asp-action="Edit" asp-route-id="@cliente.Id">Editar</a> |
-                <a asp-action="Delete" asp-route-id="@cliente.Id">Eliminar</a>
-            </td>
-        </tr>
+        <div class="pv-empty-state">
+            <div class="pv-empty-state__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                </svg>
+            </div>
+            <h2>No hay clientes registrados</h2>
+            <p>Agrega tu primer cliente para poder seleccionarlo al confirmar una venta.</p>
+            <a asp-action="Create" class="pv-btn pv-btn--primary">Registrar cliente</a>
+        </div>
     }
-    </tbody>
-</table>
+    else
+    {
+        <div class="table-responsive">
+            <table class="pv-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Cédula o RNC</th>
+                        <th>Teléfono</th>
+                        <th>Correo electrónico</th>
+                        <th class="text-end"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var cliente in Model)
+                {
+                    <tr>
+                        <td class="pv-table__primary">@cliente.Nombre</td>
+                        <td class="pv-mono">@(string.IsNullOrWhiteSpace(cliente.CedulaORnc) ? "—" : cliente.CedulaORnc)</td>
+                        <td class="pv-tabular">@(string.IsNullOrWhiteSpace(cliente.Telefono) ? "—" : cliente.Telefono)</td>
+                        <td>@(string.IsNullOrWhiteSpace(cliente.Correo) ? "—" : cliente.Correo)</td>
+                        <td class="text-end">
+                            <div class="pv-table__actions">
+                                <a asp-action="Details" asp-route-id="@cliente.Id" class="pv-action-link" aria-label="Ver detalles de @cliente.Nombre">Detalles</a>
+                                <a asp-action="Edit" asp-route-id="@cliente.Id" class="pv-action-link" aria-label="Editar @cliente.Nombre">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@cliente.Id" class="pv-action-link pv-action-link--danger" aria-label="Eliminar @cliente.Nombre">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

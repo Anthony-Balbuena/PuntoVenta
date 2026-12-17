@@ -4,6 +4,9 @@
     const lineTemplate = document.getElementById("plantilla-linea");
     const addLineButton = document.getElementById("agregar-linea");
     const totalOutput = document.getElementById("total-venta");
+    const summaryLines = document.getElementById("resumen-lineas");
+    const summaryUnits = document.getElementById("resumen-unidades");
+    let previousTotalText = "";
 
     if (!form || !linesContainer || !lineTemplate || !addLineButton || !totalOutput) {
         return;
@@ -41,8 +44,10 @@
 
     function updateTotals() {
         let total = 0;
+        let units = 0;
+        const currentRows = rows();
 
-        rows().forEach((row) => {
+        currentRows.forEach((row) => {
             const product = row.querySelector(".product-select");
             const quantityInput = row.querySelector(".quantity-input");
             const subtotalOutput = row.querySelector(".line-subtotal");
@@ -50,9 +55,8 @@
             const price = Number.parseFloat(option?.dataset.price ?? "0");
             const quantity = Number.parseInt(quantityInput?.value ?? "0", 10);
             const stock = Number.parseInt(option?.dataset.stock ?? "0", 10);
-            const subtotal = option && Number.isFinite(price) && Number.isFinite(quantity)
-                ? price * quantity
-                : 0;
+            const hasSelection = Boolean(option?.value) && Number.isFinite(price) && Number.isFinite(quantity) && quantity > 0;
+            const subtotal = hasSelection ? price * quantity : 0;
 
             if (quantityInput) {
                 quantityInput.max = stock > 0 ? String(stock) : "";
@@ -60,10 +64,26 @@
             if (subtotalOutput) {
                 subtotalOutput.textContent = moneyFormat.format(subtotal);
             }
+            if (hasSelection) {
+                units += quantity;
+            }
             total += subtotal;
         });
 
-        totalOutput.textContent = moneyFormat.format(total);
+        const formattedTotal = moneyFormat.format(total);
+        totalOutput.textContent = formattedTotal;
+        if (summaryLines) {
+            summaryLines.textContent = String(currentRows.length);
+        }
+        if (summaryUnits) {
+            summaryUnits.textContent = String(units);
+        }
+        if (previousTotalText && previousTotalText !== formattedTotal) {
+            totalOutput.classList.remove("is-updated");
+            void totalOutput.offsetWidth;
+            totalOutput.classList.add("is-updated");
+        }
+        previousTotalText = formattedTotal;
     }
 
     function refreshClientValidation() {

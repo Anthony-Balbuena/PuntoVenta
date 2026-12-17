@@ -1,23 +1,37 @@
 @model PuntoVenta.Application.Catalogos.ClienteFormModel
 
 @{
-    ViewData["Title"] = "Detalle del cliente";
+    ViewData["Title"] = "Detalle de cliente";
 }
 
-<h1>Detalle del cliente</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">@Model.Nombre</h1>
+        <p class="pv-page-header__subtitle">Ficha de información registrada para el cliente.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="pv-btn pv-btn--primary pv-btn--pill">Editar</a>
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver</a>
+    </div>
+</div>
 
-<dl class="row">
-    <dt class="col-sm-3">Nombre</dt>
-    <dd class="col-sm-9">@Model.Nombre</dd>
-    <dt class="col-sm-3">Cédula o RNC</dt>
-    <dd class="col-sm-9">@Model.CedulaORnc</dd>
-    <dt class="col-sm-3">Teléfono</dt>
-    <dd class="col-sm-9">@Model.Telefono</dd>
-    <dt class="col-sm-3">Correo electrónico</dt>
-    <dd class="col-sm-9">@Model.Correo</dd>
-</dl>
-
-<p>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
-</p>
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <dl class="pv-detail-grid">
+        <div class="pv-detail-item">
+            <dt>Nombre</dt>
+            <dd>@Model.Nombre</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Cédula o RNC</dt>
+            <dd class="pv-mono">@(string.IsNullOrWhiteSpace(Model.CedulaORnc) ? "No especificado" : Model.CedulaORnc)</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Teléfono</dt>
+            <dd class="pv-tabular">@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No especificado" : Model.Telefono)</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Correo electrónico</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Correo) ? "No especificado" : Model.Correo)</dd>
+        </div>
+    </dl>
+</div>

@@ -4,23 +4,51 @@
     ViewData["Title"] = "Eliminar producto";
 }
 
-<h1>Eliminar producto</h1>
-
-<div class="alert alert-warning" role="alert">
-    ¿Seguro que querés eliminar este producto?
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Eliminar producto</h1>
+        <p class="pv-page-header__subtitle">Confirma si deseas retirar este producto del catálogo.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver</a>
+    </div>
 </div>
-<dl class="row">
-    <dt class="col-sm-3">Nombre</dt>
-    <dd class="col-sm-9">@Model.Nombre</dd>
-    <dt class="col-sm-3">Categoría</dt>
-    <dd class="col-sm-9">@Model.CategoriaNombre</dd>
-    <dt class="col-sm-3">Precio</dt>
-    <dd class="col-sm-9">@Model.Precio.ToString("0.00")</dd>
-    <dt class="col-sm-3">Stock</dt>
-    <dd class="col-sm-9">@Model.Stock</dd>
-</dl>
 
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+<div class="pv-card pv-card--padded pv-card--narrow pv-card--danger">
+    <div class="pv-alert pv-alert--danger mb-4" role="alert">
+        <span class="pv-alert__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+        </span>
+        <div class="pv-alert__content">Esta acción eliminará el producto permanentemente si no tiene ventas asociadas.</div>
+    </div>
+
+    <dl class="pv-detail-grid mb-4">
+        <div class="pv-detail-item">
+            <dt>Nombre</dt>
+            <dd>@Model.Nombre</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Categoría</dt>
+            <dd>@Model.CategoriaNombre</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Precio</dt>
+            <dd class="pv-tabular">@Model.Precio.ToString("0.00")</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Stock</dt>
+            <dd class="pv-tabular">@Model.Stock</dd>
+        </div>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="pv-form-actions mt-0 pt-3">
+            <button type="submit" class="pv-btn pv-btn--danger pv-btn--pill">Confirmar eliminación</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>

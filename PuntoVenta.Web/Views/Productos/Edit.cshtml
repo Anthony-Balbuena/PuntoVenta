@@ -4,37 +4,51 @@
     ViewData["Title"] = "Editar producto";
 }
 
-<h1>Editar producto</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Editar producto</h1>
+        <p class="pv-page-header__subtitle">Actualiza el precio, existencias o categoría. Protegido contra conflictos de concurrencia.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver a productos</a>
+    </div>
+</div>
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <input asp-for="Id" type="hidden" />
-    <input asp-for="RowVersion" type="hidden" />
-    <div class="mb-3">
-        <label asp-for="Nombre" class="form-label"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Precio" class="form-label"></label>
-        <input asp-for="Precio" type="number" min="0" step="0.01" class="form-control" />
-        <span asp-validation-for="Precio" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Stock" class="form-label"></label>
-        <input asp-for="Stock" type="number" min="0" step="1" class="form-control" />
-        <span asp-validation-for="Stock" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="CategoriaId" class="form-label"></label>
-        <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
-            <option value="">Seleccione una categoría</option>
-        </select>
-        <span asp-validation-for="CategoriaId" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="RowVersion" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Precio" class="form-label"></label>
+                <input asp-for="Precio" type="number" min="0" step="0.01" class="form-control pv-tabular" />
+                <span asp-validation-for="Precio" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Stock" class="form-label"></label>
+                <input asp-for="Stock" type="number" min="0" step="1" class="form-control pv-tabular" />
+                <span asp-validation-for="Stock" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CategoriaId" class="form-label"></label>
+            <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
+                <option value="">Seleccione una categoría</option>
+            </select>
+            <span asp-validation-for="CategoriaId" class="text-danger"></span>
+        </div>
+        <div class="pv-form-actions">
+            <button type="submit" class="pv-btn pv-btn--primary pv-btn--pill">Guardar cambios</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

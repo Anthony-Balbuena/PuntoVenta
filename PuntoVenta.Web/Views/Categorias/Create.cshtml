@@ -1,24 +1,38 @@
 @model PuntoVenta.Application.Catalogos.CategoriaFormModel
+
 @{
     ViewData["Title"] = "Crear categoría";
 }
 
-<h1>Crear categoría</h1>
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Nombre" class="form-label"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="text-danger"></span>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Crear categoría</h1>
+        <p class="pv-page-header__subtitle">Define un nuevo grupo para organizar los productos del catálogo.</p>
     </div>
-    <div class="mb-3">
-        <label asp-for="Descripcion" class="form-label"></label>
-        <textarea asp-for="Descripcion" class="form-control"></textarea>
-        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    <div class="pv-page-header__actions">
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver a categorías</a>
     </div>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-</form>
+</div>
+
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" placeholder="Ej. Accesorios" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Descripcion" class="form-label"></label>
+            <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Descripción breve (opcional)"></textarea>
+            <span asp-validation-for="Descripcion" class="text-danger"></span>
+        </div>
+        <div class="pv-form-actions">
+            <button type="submit" class="pv-btn pv-btn--primary pv-btn--pill">Guardar categoría</button>
+            <a asp-action="Index" class="pv-btn pv-btn--secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

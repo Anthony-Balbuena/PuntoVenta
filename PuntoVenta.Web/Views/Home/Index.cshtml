@@ -1,8 +1,197 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model PuntoVenta.Web.Models.PanelInicioViewModel
+
+@{
+    ViewData["Title"] = "Panel principal";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="pv-hero" aria-labelledby="titulo-panel">
+    <div class="pv-hero__content">
+        <div>
+            <span class="pv-hero__eyebrow">Punto de venta · Panel operativo</span>
+            <h1 id="titulo-panel" class="pv-hero__title">Controla tus ventas e inventario en un solo lugar</h1>
+            <p class="pv-hero__subtitle">
+                Registra ventas con descuento automático de stock, emite facturas imprimibles y administra tus catálogos con rapidez.
+            </p>
+        </div>
+        <div>
+            <a asp-controller="Ventas" asp-action="Create" class="pv-btn pv-btn--pill pv-hero__cta">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Registrar nueva venta</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="pv-kpi-grid" aria-label="Resumen de métricas">
+    <a asp-controller="Ventas" asp-action="Index" class="pv-kpi-card">
+        <div class="pv-kpi-card__top">
+            <span class="pv-kpi-card__label">Ventas registradas</span>
+            <span class="pv-kpi-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+            </span>
+        </div>
+        <div class="pv-kpi-card__value">@Model.TotalVentas</div>
+        <div class="pv-kpi-card__meta pv-tabular">Total facturado: RD$ @Model.MontoTotalVendido.ToString("N2")</div>
+    </a>
+
+    <a asp-controller="Productos" asp-action="Index" class="pv-kpi-card">
+        <div class="pv-kpi-card__top">
+            <span class="pv-kpi-card__label">Productos activos</span>
+            <span class="pv-kpi-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+            </span>
+        </div>
+        <div class="pv-kpi-card__value">@Model.TotalProductos</div>
+        <div class="pv-kpi-card__meta">
+            @if (Model.ProductosStockBajo > 0)
+            {
+                <span class="pv-badge pv-badge--warning">@Model.ProductosStockBajo con stock bajo</span>
+            }
+            else
+            {
+                <span>Inventario saludable</span>
+            }
+        </div>
+    </a>
+
+    <a asp-controller="Clientes" asp-action="Index" class="pv-kpi-card">
+        <div class="pv-kpi-card__top">
+            <span class="pv-kpi-card__label">Clientes</span>
+            <span class="pv-kpi-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </span>
+        </div>
+        <div class="pv-kpi-card__value">@Model.TotalClientes</div>
+        <div class="pv-kpi-card__meta">Directorio listo para facturación</div>
+    </a>
+
+    <a asp-controller="Categorias" asp-action="Index" class="pv-kpi-card">
+        <div class="pv-kpi-card__top">
+            <span class="pv-kpi-card__label">Categorías</span>
+            <span class="pv-kpi-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                    <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+            </span>
+        </div>
+        <div class="pv-kpi-card__value">@Model.TotalCategorias</div>
+        <div class="pv-kpi-card__meta">Organización del catálogo</div>
+    </a>
+</section>
+
+<section class="mb-4" aria-labelledby="titulo-accesos">
+    <h2 id="titulo-accesos" class="h6 text-uppercase fw-bold mb-3" style="letter-spacing: 0.06em; color: var(--pv-ink-muted);">Accesos rápidos</h2>
+    <div class="pv-quick-grid">
+        <a asp-controller="Ventas" asp-action="Create" class="pv-quick-card">
+            <span class="pv-quick-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1" />
+                    <circle cx="20" cy="21" r="1" />
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
+            </span>
+            <span>
+                <strong>Nueva venta</strong>
+                <small>Facturar productos y descontar stock</small>
+            </span>
+        </a>
+        <a asp-controller="Productos" asp-action="Create" class="pv-quick-card">
+            <span class="pv-quick-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </span>
+            <span>
+                <strong>Agregar producto</strong>
+                <small>Registrar precio, categoría y existencias</small>
+            </span>
+        </a>
+        <a asp-controller="Clientes" asp-action="Create" class="pv-quick-card">
+            <span class="pv-quick-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+            </span>
+            <span>
+                <strong>Registrar cliente</strong>
+                <small>Guardar datos de contacto y RNC/cédula</small>
+            </span>
+        </a>
+    </div>
+</section>
+
+<section class="pv-card" aria-labelledby="titulo-ventas-recientes">
+    <div class="pv-card__header">
+        <h2 id="titulo-ventas-recientes" class="pv-card__title">Ventas recientes</h2>
+        <a asp-controller="Ventas" asp-action="Index" class="pv-btn pv-btn--subtle pv-btn--sm">Ver historial completo</a>
+    </div>
+
+    @if (Model.VentasRecientes.Count == 0)
+    {
+        <div class="pv-empty-state">
+            <div class="pv-empty-state__icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                </svg>
+            </div>
+            <h2>Aún no hay ventas registradas</h2>
+            <p>Cuando confirmes tu primera venta aparecerá aquí junto a su número de factura.</p>
+            <a asp-controller="Ventas" asp-action="Create" class="pv-btn pv-btn--primary">Registrar primera venta</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="pv-table">
+                <thead>
+                    <tr>
+                        <th>Factura</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var venta in Model.VentasRecientes)
+                {
+                    <tr>
+                        <td><span class="pv-badge pv-badge--indigo pv-mono">@venta.NumeroFactura</span></td>
+                        <td class="pv-tabular">@venta.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="pv-table__primary">@venta.ClienteNombre</td>
+                        <td class="text-end pv-tabular fw-semibold">@venta.Total.ToString("0.00")</td>
+                        <td class="text-end">
+                            <div class="pv-table__actions">
+                                <a asp-controller="Ventas" asp-action="Details" asp-route-id="@venta.Id" class="pv-action-link" aria-label="Ver detalle de la factura @venta.NumeroFactura">Detalle</a>
+                                <a asp-controller="Ventas" asp-action="Invoice" asp-route-id="@venta.Id" class="pv-action-link" aria-label="Imprimir factura @venta.NumeroFactura">Factura</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

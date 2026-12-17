@@ -1,23 +1,42 @@
 @model PuntoVenta.Application.Catalogos.ProductoFormModel
 
 @{
-    ViewData["Title"] = "Detalle del producto";
+    ViewData["Title"] = "Detalle de producto";
+    var stockBadge = Model.Stock == 0
+        ? "pv-badge--danger"
+        : Model.Stock <= 5
+            ? "pv-badge--warning"
+            : "pv-badge--success";
 }
 
-<h1>Detalle del producto</h1>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">@Model.Nombre</h1>
+        <p class="pv-page-header__subtitle">Información registrada del producto en el inventario.</p>
+    </div>
+    <div class="pv-page-header__actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="pv-btn pv-btn--primary pv-btn--pill">Editar</a>
+        <a asp-action="Index" class="pv-btn pv-btn--secondary">Volver</a>
+    </div>
+</div>
 
-<dl class="row">
-    <dt class="col-sm-3">Nombre</dt>
-    <dd class="col-sm-9">@Model.Nombre</dd>
-    <dt class="col-sm-3">Categoría</dt>
-    <dd class="col-sm-9">@Model.CategoriaNombre</dd>
-    <dt class="col-sm-3">Precio</dt>
-    <dd class="col-sm-9">@Model.Precio.ToString("0.00")</dd>
-    <dt class="col-sm-3">Stock</dt>
-    <dd class="col-sm-9">@Model.Stock</dd>
-</dl>
-
-<p>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
-</p>
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <dl class="pv-detail-grid">
+        <div class="pv-detail-item">
+            <dt>Nombre</dt>
+            <dd>@Model.Nombre</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Categoría</dt>
+            <dd><span class="pv-badge pv-badge--neutral">@Model.CategoriaNombre</span></dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Precio</dt>
+            <dd class="pv-tabular">RD$ @Model.Precio.ToString("0.00")</dd>
+        </div>
+        <div class="pv-detail-item">
+            <dt>Stock disponible</dt>
+            <dd><span class="pv-badge @stockBadge pv-tabular">@Model.Stock unidad(es)</span></dd>
+        </div>
+    </dl>
+</div>

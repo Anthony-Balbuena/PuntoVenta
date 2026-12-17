@@ -1,6 +1,19 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacidad";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="pv-page-header">
+    <div>
+        <h1 class="pv-page-header__title">Política de privacidad</h1>
+        <p class="pv-page-header__subtitle">Uso local y manejo de datos dentro del sistema PuntoVenta.</p>
+    </div>
+</div>
+
+<div class="pv-card pv-card--padded pv-card--narrow">
+    <p class="mb-3">
+        PuntoVenta es una aplicación académica de punto de venta ejecutada de forma local. Los datos de clientes, productos, categorías y facturas se almacenan únicamente en tu instancia local de SQL Server.
+    </p>
+    <p class="mb-0" style="color: var(--pv-ink-muted);">
+        Las credenciales de conexión se gestionan mediante .NET User Secrets o variables de entorno y no forman parte del repositorio.
+    </p>
+</div>
