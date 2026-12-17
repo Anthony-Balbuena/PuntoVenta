@@ -47,6 +47,22 @@ Cada integrante ejecuta estos pasos en su propia computadora. El equipo comparte
    dotnet run --project PuntoVenta.Web
    ```
 
+### Arranque diario
+
+Después de completar la configuración inicial, inicia SQL Server y la aplicación con un solo comando:
+
+```bash
+./scripts/run-local.sh
+```
+
+El script espera a que el healthcheck de SQL Server esté listo y luego abre la aplicación en `http://localhost:5077`. Deja el contenedor activo al cerrar la aplicación; `docker compose down` lo detiene y conserva los datos. El script no repite el bootstrap ni aplica migraciones automáticamente: el bootstrap puede cambiar la contraseña local existente y las migraciones se aplican al preparar la base o cuando cambia el esquema.
+
+### Uso desde otro worktree
+
+`.env` está ignorado por Git, así que cada checkout o worktree necesita su propio archivo local. Cópialo desde un checkout ya configurado con permisos restrictivos o créalo desde `local-config/sqlserver-variables.example`; nunca lo agregues a Git. No incluyas valores secretos en comandos compartidos.
+
+Docker Compose deriva por defecto el nombre del proyecto y del volumen del directorio del checkout. Un worktree distinto puede crear una base separada: prepárala una sola vez con el bootstrap y la migración inicial. Además, solo un checkout puede usar el puerto local `14333` a la vez. Si está ocupado, detén el servicio SQL del otro checkout con `docker compose stop sqlserver` desde ese directorio; el volumen se conserva. No uses `docker compose down -v` para liberar el puerto.
+
 `PuntoVenta.Infrastructure/Data/AppDbContextFactory.cs` lee ese mismo User Secrets store en Development. Las variables de entorno pueden sobrescribirlo en otros entornos.
 
 ## Detener SQL Server y conservar los datos
